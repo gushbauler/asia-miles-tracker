@@ -1,0 +1,842 @@
+[
+ {
+  "effective": "2025-08-20",
+  "cabin": "First",
+  "fare": "Flex",
+  "classes": "F, A",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 3500,
+  "status_points": 35
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "First",
+  "fare": "Flex",
+  "classes": "F, A",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 4500,
+  "status_points": 45
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "First",
+  "fare": "Flex",
+  "classes": "F, A",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 6000,
+  "status_points": 60
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "First",
+  "fare": "Flex",
+  "classes": "F, A",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 11000,
+  "status_points": 110
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "First",
+  "fare": "Flex",
+  "classes": "F, A",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 16000,
+  "status_points": 160
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "First",
+  "fare": "Flex",
+  "classes": "F, A",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 18000,
+  "status_points": 180
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Flex",
+  "classes": "J, C",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 3000,
+  "status_points": 30
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Flex",
+  "classes": "J, C",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 4000,
+  "status_points": 40
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Flex",
+  "classes": "J, C",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 5000,
+  "status_points": 50
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Flex",
+  "classes": "J, C",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 9000,
+  "status_points": 90
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Flex",
+  "classes": "J, C",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 13000,
+  "status_points": 130
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Flex",
+  "classes": "J, C",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 15000,
+  "status_points": 150
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Essential / Light",
+  "classes": "D, P, I",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Essential / Light",
+  "classes": "D, P, I",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 3500,
+  "status_points": 35
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Essential / Light",
+  "classes": "D, P, I",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 4500,
+  "status_points": 45
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Essential / Light",
+  "classes": "D, P, I",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 7500,
+  "status_points": 75
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Essential / Light",
+  "classes": "D, P, I",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 10000,
+  "status_points": 100
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Business",
+  "fare": "Essential / Light",
+  "classes": "D, P, I",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 12000,
+  "status_points": 120
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Flex",
+  "classes": "W, R",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Flex",
+  "classes": "W, R",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 3000,
+  "status_points": 30
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Flex",
+  "classes": "W, R",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 3500,
+  "status_points": 35
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Flex",
+  "classes": "W, R",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 6000,
+  "status_points": 60
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Flex",
+  "classes": "W, R",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 8000,
+  "status_points": 80
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Flex",
+  "classes": "W, R",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 10000,
+  "status_points": 100
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Essential",
+  "classes": "E",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Essential",
+  "classes": "E",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 2000,
+  "status_points": 20
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Essential",
+  "classes": "E",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Essential",
+  "classes": "E",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 4500,
+  "status_points": 45
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Essential",
+  "classes": "E",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 6500,
+  "status_points": 65
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Premium Economy",
+  "fare": "Essential",
+  "classes": "E",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 8500,
+  "status_points": 85
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "Y, B, H, K",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "Y, B, H, K",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 3000,
+  "status_points": 30
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "Y, B, H, K",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 3500,
+  "status_points": 35
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "Y, B, H, K",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 4800,
+  "status_points": 48
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "Y, B, H, K",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 7000,
+  "status_points": 70
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "Y, B, H, K",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 9000,
+  "status_points": 90
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "Y, B, H, K",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "Y, B, H, K",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 2000,
+  "status_points": 20
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "Y, B, H, K",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "Y, B, H, K",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 3800,
+  "status_points": 38
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "Y, B, H, K",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 6000,
+  "status_points": 60
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "Y, B, H, K",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 7000,
+  "status_points": 70
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "Y, B, H, K",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 1000,
+  "status_points": 10
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "Y, B, H, K",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "Y, B, H, K",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 1800,
+  "status_points": 18
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "Y, B, H, K",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 3000,
+  "status_points": 30
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "Y, B, H, K",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 4000,
+  "status_points": 40
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "Y, B, H, K",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 5000,
+  "status_points": 50
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "M, L, V",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 2000,
+  "status_points": 20
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "M, L, V",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "M, L, V",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 3000,
+  "status_points": 30
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "M, L, V",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 4200,
+  "status_points": 42
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "M, L, V",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 6000,
+  "status_points": 60
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "M, L, V",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 8000,
+  "status_points": 80
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "M, L, V",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 1000,
+  "status_points": 10
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "M, L, V",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "M, L, V",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 2000,
+  "status_points": 20
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "M, L, V",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 3200,
+  "status_points": 32
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "M, L, V",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 5000,
+  "status_points": 50
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "M, L, V",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 6000,
+  "status_points": 60
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "M, L, V",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 600,
+  "status_points": 6
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "M, L, V",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 1000,
+  "status_points": 10
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "M, L, V",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 1200,
+  "status_points": 12
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "M, L, V",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 2200,
+  "status_points": 22
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "M, L, V",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 3200,
+  "status_points": 32
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "M, L, V",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 4000,
+  "status_points": 40
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "S, N, Q, O",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "S, N, Q, O",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 2000,
+  "status_points": 20
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "S, N, Q, O",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 2500,
+  "status_points": 25
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "S, N, Q, O",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 3200,
+  "status_points": 32
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "S, N, Q, O",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 3800,
+  "status_points": 38
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Flex",
+  "classes": "S, N, Q, O",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 4500,
+  "status_points": 45
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "S, N, Q, O",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 500,
+  "status_points": 5
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "S, N, Q, O",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 1000,
+  "status_points": 10
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "S, N, Q, O",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "S, N, Q, O",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 2200,
+  "status_points": 22
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "S, N, Q, O",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 2800,
+  "status_points": 28
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Essential",
+  "classes": "S, N, Q, O",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 3500,
+  "status_points": 35
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "S, N, Q, O",
+  "band": "1–750",
+  "order": 1,
+  "asia_miles": 300,
+  "status_points": 3
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "S, N, Q, O",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "asia_miles": 600,
+  "status_points": 6
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "S, N, Q, O",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "asia_miles": 800,
+  "status_points": 8
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "S, N, Q, O",
+  "band": "2,751–5,000",
+  "order": 4,
+  "asia_miles": 1500,
+  "status_points": 15
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "S, N, Q, O",
+  "band": "5,001–7,500",
+  "order": 5,
+  "asia_miles": 1800,
+  "status_points": 18
+ },
+ {
+  "effective": "2025-08-20",
+  "cabin": "Economy",
+  "fare": "Light",
+  "classes": "S, N, Q, O",
+  "band": "7,501+",
+  "order": 6,
+  "asia_miles": 2500,
+  "status_points": 25
+ }
+]

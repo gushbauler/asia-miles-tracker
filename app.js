@@ -10,8 +10,10 @@
   const fmtDate = (s) => d3.utcFormat('%-d %b %Y')(new Date(s + 'T00:00:00Z'));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  let RATES = [], CHANGES = [], AIRPORTS = null, AP_INDEX = new Map();
-  const state = { airline: 'Cathay', snap: null, band: null };
+  let RATES = [], CHANGES = [], EARN = [], AIRPORTS = null, AP_INDEX = new Map();
+  const MILE_VALUE_CENTS = 1.2;
+  const usd = (n, d = 0) => 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const state = { airline: 'Cathay', snap: null, band: null, lastAward: null };
 
   const snaps = (airline) => [...new Set(RATES.filter((d) => d.airline === airline).map((d) => d.effective))].sort();
   const inEffect = (list) => { const p = list.filter((s) => s <= TODAY); return p.length ? p[p.length - 1] : list[0]; };
@@ -67,6 +69,7 @@
       type2 = stops.some((a) => TYPE2.includes(a.country));
       route = { stops, legs };
     }
+    state.lastAward = null;
     if (!(dist > 0)) return msg('Enter two airports or a flight distance in miles.');
     const eff = inEffect(snaps(airline));
     const chart = RATES.filter((d) => d.airline === airline && d.effective === eff).sort((a, b) => a.order - b.order);
@@ -80,6 +83,7 @@
     const band = pick(chart);
     if (!band || band[cabin] == null) return msg('No price recorded for this distance and cabin.');
     const each = band[cabin], total = each * trip * pax;
+    state.lastAward = total;
 
     if (route) {
       box.append(el('div', 'route', route.stops.map((a) => a.iata).join(' → ') + `  ·  ${fmtN(dist)} mi`));
@@ -106,6 +110,84 @@
     }
     const edge = [750, 2750, 5000, 7500].find((b) => Math.abs(dist - b) <= 30);
     if (edge) box.append(el('p', 'warn', `This trip is within 30 miles of the ${fmtN(edge)} mile band edge. Cathay's own distance may put it in the neighbouring band, so check the price when you book.`));
+  }
+
+
+  // ---------- paid ticket earnings ----------
+  const bandIndex = (dist, type2) => (dist <= 750 ? 0 : dist <= 2750 ? (type2 ? 2 : 1) : dist <= 5000 ? 3 : dist <= 7500 ? 4 : 5);
+  function fillFares() {
+    const sel = $('#e-fare');
+    const keys = [...new Map(EARN.map((r) => [`${r.cabin}|${r.fare}|${r.classes}`, r])).values()];
+    sel.replaceChildren(...keys.map((r) => new Option(`${r.cabin} ${r.fare} (${r.classes})`, `${r.cabin}|${r.fare}|${r.classes}`)));
+    sel.value = 'Business|Flex|J, C';
+  }
+  function drawEarn() {
+    const box = $('#earn-result'); box.replaceChildren();
+    const msg = (t) => { box.append(el('p', 'msg', t)); $('#e-am').placeholder = 'from table'; $('#e-sp').placeholder = 'from table'; };
+    if (!EARN.length) return msg('The earning table failed to load.');
+    if (!AIRPORTS) return msg('Loading the airport list…');
+    const codes = ['#e-from', '#e-via', '#e-to'].map((q) => $(q).value.trim());
+    const found = codes.map((c) => (c ? findAirport(c) : null));
+    const bad = codes.filter((c, i) => c && !found[i]);
+    if (bad.length) return msg(`No airport found for ${bad.join(', ')}. Try the three-letter code.`);
+    if (!found[0] || !found[2]) return msg('Enter both a From and a To airport.');
+    const [cabin, fare, classes] = $('#e-fare').value.split('|');
+    const trip = Number($('#e-trip').value);
+    const stops = found.filter(Boolean);
+    let am = 0, sp = 0; const legs = [];
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1], b = stops[i];
+      const dist = Math.round(gcMiles(a, b));
+      const idx = bandIndex(dist, TYPE2.includes(a.country) || TYPE2.includes(b.country));
+      const row = EARN.find((r) => r.cabin === cabin && r.fare === fare && r.classes === classes && r.order === idx + 1);
+      if (!row) return msg('No earning rate recorded for this fare.');
+      am += row.asia_miles; sp += row.status_points;
+      legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band})`);
+    }
+    am *= trip; sp *= trip;
+    $('#e-am').placeholder = fmtN(am) + ' from table'; $('#e-sp').placeholder = fmtN(sp) + ' from table';
+    const amIn = $('#e-am').value, spIn = $('#e-sp').value;
+    const amUse = amIn !== '' ? Number(amIn) : am, spUse = spIn !== '' ? Number(spIn) : sp;
+    const price = Number($('#e-price').value);
+    box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
+    const t = el('div', 'total', fmtN(amUse)); t.append(el('small', null, ` Asia Miles  ·  ${fmtN(spUse)} Status Points`)); box.append(t);
+    box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
+      (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : ' From Cathay\'s earning table.')));
+    if (!(price > 0)) { box.append(el('p', 'detail', 'Enter the price you paid to see earnings per dollar.')); return; }
+    const p1 = el('p', 'detail');
+    p1.append(el('b', null, (amUse / price).toLocaleString('en', { maximumFractionDigits: 2 })), ' Asia Miles per US dollar, or ',
+      el('b', null, amUse ? usd(price / amUse, 3) : '—'), ' per Asia Mile.');
+    const p2 = el('p', 'detail');
+    p2.append(el('b', null, (spUse / price).toLocaleString('en', { maximumFractionDigits: 3 })), ' Status Points per US dollar, or ',
+      el('b', null, spUse ? usd(price / spUse, 2) : '—'), ' per Status Point.');
+    const worth = amUse * MILE_VALUE_CENTS / 100;
+    const p3 = el('p', 'detail');
+    p3.append(`At your ${MILE_VALUE_CENTS} cents a mile, the miles earned are worth `, el('b', null, usd(worth)),
+      `, about ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back on the fare.`);
+    box.append(p1, p2, p3);
+  }
+
+  // ---------- value of miles ----------
+  function drawValue() {
+    const box = $('#value-result'); box.replaceChildren();
+    const msg = (t) => box.append(el('p', 'msg', t));
+    $('#v-miles').placeholder = state.lastAward ? fmtN(state.lastAward) + ' from award calculator' : 'miles';
+    const miles = $('#v-miles').value !== '' ? Number($('#v-miles').value) : state.lastAward;
+    const cash = Number($('#v-cash').value), tax = Number($('#v-tax').value) || 0;
+    if (!(miles > 0)) return msg('Enter the award price in miles, or work one out in the award calculator above.');
+    if (!(cash > 0)) return msg('Enter the cash price of the same ticket.');
+    const saved = cash - tax;
+    if (saved <= 0) return msg('The taxes are as much as the cash price, so the miles save you nothing here.');
+    const cpm = saved / miles * 100;
+    const good = cpm >= MILE_VALUE_CENTS;
+    const t = el('div', 'total', cpm.toLocaleString('en', { maximumFractionDigits: 2 })); t.append(el('small', null, ' US cents per mile')); box.append(t);
+    const p1 = el('p', 'detail');
+    p1.append(`Using ${fmtN(miles)} miles plus ${usd(tax)} in taxes saves `, el('b', null, usd(saved)), ` of cash, or `,
+      el('b', null, (miles / saved).toLocaleString('en', { maximumFractionDigits: 1 })), ' miles per dollar saved.');
+    box.append(p1);
+    box.append(el('p', good ? 'detail' : 'warn', good
+      ? `That beats your ${MILE_VALUE_CENTS} cent benchmark. At ${MILE_VALUE_CENTS} cents these miles are worth ${usd(miles * MILE_VALUE_CENTS / 100)}, so using them is the better deal.`
+      : `That's below your ${MILE_VALUE_CENTS} cent benchmark. At ${MILE_VALUE_CENTS} cents these miles are worth ${usd(miles * MILE_VALUE_CENTS / 100)}, so paying cash may be the better deal.`));
   }
 
   // ---------- rate table ----------
@@ -220,8 +302,11 @@
   // ---------- wiring ----------
   function wire() {
     for (const e of document.querySelectorAll('#calc-form input, #calc-form select')) {
-      e.addEventListener('input', drawCalc); e.addEventListener('change', drawCalc);
+      e.addEventListener('input', () => { drawCalc(); drawValue(); }); e.addEventListener('change', () => { drawCalc(); drawValue(); });
     }
+    for (const e of document.querySelectorAll('#earn-form input, #earn-form select')) { e.addEventListener('input', drawEarn); e.addEventListener('change', drawEarn); }
+    for (const e of document.querySelectorAll('#value-form input')) { e.addEventListener('input', drawValue); e.addEventListener('change', drawValue); }
+    for (const f of document.querySelectorAll('#earn-form, #value-form')) f.addEventListener('submit', (ev) => ev.preventDefault());
     $('#calc-form').addEventListener('submit', (ev) => ev.preventDefault());
     $('#t-airline').addEventListener('change', (ev) => { state.airline = ev.target.value; state.snap = null; drawSnapSelect(); drawTable(); });
     $('#t-snap').addEventListener('change', (ev) => { state.snap = ev.target.value; drawSnapSelect(); drawTable(); });
@@ -233,12 +318,12 @@
 
   async function load() {
     try {
-      [RATES, CHANGES] = await Promise.all(['data/rates.json', 'data/changes.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+      [RATES, CHANGES, EARN] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
     } catch (e) {
       $('#lede').textContent = 'The price data failed to load. Refresh the page to try again.';
       return;
     }
-    drawLede(); drawSnapSelect(); drawTable(); drawBandSelect(); drawHistory(); drawLog(); drawCalc(); wire();
+    drawLede(); drawSnapSelect(); drawTable(); drawBandSelect(); drawHistory(); drawLog(); fillFares(); drawCalc(); drawEarn(); drawValue(); wire();
     try {
       AIRPORTS = await fetch('data/airports.json').then((r) => r.json());
       AP_INDEX = new Map(AIRPORTS.map((a) => [a.iata.toUpperCase(), a]));
@@ -247,9 +332,10 @@
     } catch (e) {
       AIRPORTS = null;
       $('#calc-result').replaceChildren(el('p', 'msg', 'The airport list failed to load. Enter a distance instead, or refresh the page.'));
+      $('#earn-result').replaceChildren(el('p', 'msg', 'The airport list failed to load. Refresh the page to try again.'));
       return;
     }
-    drawCalc();
+    drawCalc(); drawEarn(); drawValue();
   }
   load();
 })();
