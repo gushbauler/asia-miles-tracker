@@ -45,10 +45,13 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
+  // City codes covering several airports are measured from the city's main airport.
+  const METRO = { NYC: ['JFK', 'New York'], SEL: ['ICN', 'Seoul'], TYO: ['HND', 'Tokyo'], OSA: ['KIX', 'Osaka'], LON: ['LHR', 'London'], PAR: ['CDG', 'Paris'], MIL: ['MXP', 'Milan'], ROM: ['FCO', 'Rome'], CHI: ['ORD', 'Chicago'], WAS: ['IAD', 'Washington'], BJS: ['PEK', 'Beijing'], JKT: ['CGK', 'Jakarta'], MOW: ['SVO', 'Moscow'], STO: ['ARN', 'Stockholm'], BUE: ['EZE', 'Buenos Aires'], SAO: ['GRU', 'Sao Paulo'], RIO: ['GIG', 'Rio de Janeiro'], YTO: ['YYZ', 'Toronto'], YMQ: ['YUL', 'Montreal'], YEA: ['YEG', 'Edmonton'], DTT: ['DTW', 'Detroit'], SPK: ['CTS', 'Sapporo'], REK: ['KEF', 'Reykjavik'], BUH: ['OTP', 'Bucharest'] };
   function findAirport(text) {
     const t = text.trim();
     const m = t.toUpperCase().match(/^([A-Z0-9]{3})\b/);
     if (m && AP_INDEX.has(m[1])) return AP_INDEX.get(m[1]);
+    if (m && METRO[m[1]] && AP_INDEX.has(METRO[m[1]][0])) return { ...AP_INDEX.get(METRO[m[1]][0]), iata: m[1], name: `${METRO[m[1]][1]} (all airports, measured from ${METRO[m[1]][0]})` };
     const low = t.toLowerCase();
     let fallback = null;
     for (const a of AP_INDEX.values()) {
@@ -413,7 +416,8 @@
       AIRPORTS = await fetch('data/airports.json').then((r) => r.json());
       AP_INDEX = new Map(AIRPORTS.map((a) => [a.iata.toUpperCase(), a]));
       const dl = $('#airports');
-      dl.replaceChildren(...AIRPORTS.map((a) => { const o = document.createElement('option'); o.value = a.iata; o.label = `${a.city || ''}, ${a.name} (${a.country})`; return o; }));
+      const metroOpts = Object.entries(METRO).map(([k, [ap, city]]) => { const o = document.createElement('option'); o.value = k; o.label = `${city}, all airports (measured from ${ap})`; return o; });
+      dl.replaceChildren(...metroOpts, ...AIRPORTS.map((a) => { const o = document.createElement('option'); o.value = a.iata; o.label = `${a.city || ''}, ${a.name} (${a.country})`; return o; }));
     } catch (e) {
       AIRPORTS = null;
       $('#calc-result').replaceChildren(el('p', 'msg', 'The airport list failed to load. Enter a distance instead, or refresh the page.'));
