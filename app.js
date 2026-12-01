@@ -10,7 +10,7 @@
   const fmtDate = (s) => d3.utcFormat('%-d %b %Y')(new Date(s + 'T00:00:00Z'));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], FX = null, AIRPORTS = null, AP_INDEX = new Map();
+  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], EARN_BA = [], FX = null, AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
   const SP_VERIFIED = true;
   const CUR_LABEL = { TWD: 'NTD', CNY: 'RMB' };
@@ -144,16 +144,24 @@
 
   // ---------- paid ticket earnings ----------
   const bandIndex = (dist, type2) => (dist <= 750 ? 0 : dist <= 2750 ? (type2 ? 2 : 1) : dist <= 5000 ? 3 : dist <= 7500 ? 4 : 5);
-  const bandIndexJAL = (dist) => (dist <= 750 ? 0 : dist <= 2750 ? 1 : dist <= 3700 ? 2 : dist <= 5000 ? 3 : 4);
+  const bandIndexPartner = (dist) => (dist <= 750 ? 0 : dist <= 2750 ? 1 : dist <= 3700 ? 2 : dist <= 5000 ? 3 : 4);
   const JAL_DOMESTIC_ECON = 'Economy|Domestic|J, Y';
-  const earnTable = () => ($('#e-airline').value === 'JAL' ? EARN_JAL : EARN);
+  // Partner airlines: Asia Miles are a % of distance; Status Points by distance band (same bands for JAL and BA).
+  const PARTNERS = {
+    JAL: { name: 'JAL', rows: () => EARN_JAL, start: 'Business|Full|J, C, D, I', source: "JAL Asia Miles from Cathay's JAL partner page; Status Points from Cathay's calculator." },
+    BA: { name: 'BA', rows: () => EARN_BA, start: 'Business||J, C, D, I, R', source: "BA Asia Miles and Status Points read from Cathay's calculator." },
+  };
+  const partner = () => PARTNERS[$('#e-airline').value] || null;
+  const earnTable = () => (partner() ? partner().rows() : EARN);
+  const fareName = (r) => `${r.cabin}${r.fare ? ' ' + r.fare : ''} (${r.classes})`;
   function fillFares() {
     const sel = $('#e-fare');
     const jal = $('#e-airline').value === 'JAL';
+    const pt = partner();
     const prev = sel.value;
     const keys = [...new Map(earnTable().map((r) => [`${r.cabin}|${r.fare}|${r.classes}`, r])).values()];
-    sel.replaceChildren(...keys.map((r) => new Option(`${r.cabin} ${r.fare} (${r.classes})`, `${r.cabin}|${r.fare}|${r.classes}`)));
-    const want = jal ? 'Business|Full|J, C, D, I' : 'Business|Flex|J, C';
+    sel.replaceChildren(...keys.map((r) => new Option(fareName(r), `${r.cabin}|${r.fare}|${r.classes}`)));
+    const want = pt ? pt.start : 'Business|Flex|J, C';
     sel.value = keys.some((r) => `${r.cabin}|${r.fare}|${r.classes}` === prev) ? prev : want;
     $('#e-jal-note').hidden = !jal;
   }
@@ -161,6 +169,7 @@
     const box = $('#earn-result'); box.replaceChildren();
     const msg = (t) => { box.append(el('p', 'msg', t)); $('#e-am').placeholder = 'from table'; $('#e-sp').placeholder = 'from table'; };
     const jal = $('#e-airline').value === 'JAL';
+    const pt = partner();
     if (!earnTable().length) return msg('The earning table failed to load.');
     if (!AIRPORTS) return msg('Loading the airport list…');
     const codes = ['#e-from', '#e-via', '#e-to'].map((q) => $(q).value.trim());
@@ -179,11 +188,11 @@
       const a = stops[i - 1], b = stops[i];
       const dist = Math.round(gcMiles(a, b));
       let row;
-      if (jal) {
-        if (fare === 'Domestic' && !domestic(a, b)) return msg(`${a.iata}–${b.iata} isn't a flight within Japan, so the ${cabin} Domestic class doesn't apply. Pick another ${cabin} fare.`);
-        const dom = cabin === 'Economy' && domestic(a, b);
+      if (pt) {
+        if (jal && fare === 'Domestic' && !domestic(a, b)) return msg(`${a.iata}–${b.iata} isn't a flight within Japan, so the ${cabin} Domestic class doesn't apply. Pick another ${cabin} fare.`);
+        const dom = jal && cabin === 'Economy' && domestic(a, b);
         const key = dom ? JAL_DOMESTIC_ECON.split('|') : [cabin, fare, classes];
-        row = EARN_JAL.find((r) => r.cabin === key[0] && r.fare === key[1] && r.classes === key[2] && r.order === bandIndexJAL(dist) + 1);
+        row = pt.rows().find((r) => r.cabin === key[0] && r.fare === key[1] && r.classes === key[2] && r.order === bandIndexPartner(dist) + 1);
         if (!row) return msg('No earning rate recorded for this fare.');
         am += Math.round(dist * row.asia_miles_pct / 100); sp += row.status_points;
         legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band}${dom && fare !== 'Domestic' ? ', domestic J, Y' : ''}, ${row.asia_miles_pct}% miles)`);
@@ -228,11 +237,11 @@
       const s2 = pair((p, c) => p.append(el('b', null, spUse ? money(c.paid / spUse, c.code, 2) : '—'))); s2.append(' per Status Point');
       fSp.append(s1, s2);
     }
-    box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
-      (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : jal ? ' JAL Asia Miles from Cathay\'s JAL partner page; Status Points from Cathay\'s calculator.' : ' From Cathay\'s earning table.')));
+    box.append(el('p', 'detail', `${cabin}${fare ? ' ' + fare : ''}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
+      (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : pt ? ' ' + pt.source : ' From Cathay\'s earning table.')));
     if (!(price > 0)) box.append(el('p', 'detail', 'Enter the price you paid to see earnings per dollar.'));
     if (!SP_VERIFIED) box.append(el('p', 'warn', 'Status Points figures are not yet verified.'));
-    if (jal && EARN_JAL.some((r) => !r.verified)) box.append(el('p', 'warn', 'JAL Status Points are not yet verified.'));
+    if (pt && pt.rows().some((r) => !r.verified)) box.append(el('p', 'warn', `${pt.name} Status Points are not yet verified.`));
   }
 
   // ---------- value of miles ----------
@@ -418,7 +427,7 @@
 
   async function load() {
     try {
-      [RATES, CHANGES, EARN, EARN_JAL] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json', 'data/earning-jal.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+      [RATES, CHANGES, EARN, EARN_JAL, EARN_BA] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json', 'data/earning-jal.json', 'data/earning-ba.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
     } catch (e) {
       $('#lede').textContent = 'The price data failed to load. Refresh the page to try again.';
       return;
