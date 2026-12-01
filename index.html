@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201i">
+<link rel="stylesheet" href="style.css?v=20261201j">
 </head>
 <body>
 <main class="wrap">
@@ -140,11 +140,14 @@
       <h2>Miles vs cash</h2>
       <p class="sub">Is this award worth it against your 1.2 cents per mile benchmark? Uses the award from the award calculator on the Redemption tab unless you type another.</p>
       <form id="value-form" class="calc-form" autocomplete="off">
-        <label>Cash price (USD)
+        <label>Cash price
           <input id="v-cash" type="number" min="0" step="1" value="4000">
         </label>
-        <label>Award taxes and surcharges (USD)
+        <label>Award taxes and surcharges
           <input id="v-tax" type="number" min="0" step="1" value="400">
+        </label>
+        <label>Currency
+          <select id="v-cur"><option value="USD">USD</option></select>
         </label>
         <label>Award price (miles)
           <input id="v-miles" type="number" min="1" step="1" placeholder="from award calculator">
@@ -213,6 +216,6 @@
   </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="app.js?v=20261201i"></script>
+<script src="app.js?v=20261201j"></script>
 </body>
 </html>

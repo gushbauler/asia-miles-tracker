@@ -14,23 +14,28 @@
   const MILE_VALUE_CENTS = 1.2;
   const SP_VERIFIED = true;
   const CUR_LABEL = { TWD: 'NTD', CNY: 'RMB' };
-  const curInfo = () => (FX && FX.currencies.find((c) => c.code === $('#e-cur').value)) || { code: 'USD', per_usd: 1, unit: 1 };
+  const curInfo = (q = '#e-cur') => (FX && FX.currencies.find((c) => c.code === $(q).value)) || { code: 'USD', per_usd: 1, unit: 1 };
+  const hkdInfo = () => (FX && FX.currencies.find((c) => c.code === 'HKD')) || null;
   const money = (n, code, d = 0) => (code === 'USD' ? 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d }) : new Intl.NumberFormat('en', { style: 'currency', currency: code, minimumFractionDigits: d, maximumFractionDigits: d }).format(n));
   const rate = (x) => (x >= 1 ? x.toLocaleString('en', { maximumFractionDigits: 2 }) : x.toLocaleString('en', { maximumSignificantDigits: 2 }));
   const unitLabel = (c) => (c.unit > 1 ? money(c.unit, c.code) : CUR_LABEL[c.code] || c.code);
   function fillCurrencies() {
     if (!FX) return;
-    const sel = $('#e-cur');
-    sel.replaceChildren(...FX.currencies.map((c) => new Option(CUR_LABEL[c.code] || c.code, c.code)));
-    sel.value = 'USD'; sel.dataset.prev = 'USD';
+    for (const sel of [$('#e-cur'), $('#v-cur')]) {
+      if (!sel) continue;
+      sel.replaceChildren(...FX.currencies.map((c) => new Option(CUR_LABEL[c.code] || c.code, c.code)));
+      sel.value = 'USD'; sel.dataset.prev = 'USD';
+    }
     const note = $('#fx-note');
     if (note) note.textContent = `Prices in other currencies are converted with saved exchange rates against the US dollar from ${fmtDate(FX.as_of)}, updated monthly.`;
   }
-  function onCurrency() {
-    // Keep the same ticket: convert the typed price into the newly picked currency.
-    const sel = $('#e-cur'), prev = FX.currencies.find((c) => c.code === sel.dataset.prev), next = curInfo();
-    const v = Number($('#e-price').value);
-    if (prev && v > 0) $('#e-price').value = String(Math.round(v / prev.per_usd * next.per_usd));
+  function onCurrency(q = '#e-cur', inputs = ['#e-price']) {
+    // Keep the same ticket: convert the typed amounts into the newly picked currency.
+    const sel = $(q), prev = FX.currencies.find((c) => c.code === sel.dataset.prev), next = curInfo(q);
+    for (const i of inputs) {
+      const v = Number($(i).value);
+      if (prev && v > 0) $(i).value = String(Math.round(v / prev.per_usd * next.per_usd));
+    }
     sel.dataset.prev = next.code;
   }
   const usd = (n, d = 0) => 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -236,7 +241,8 @@
     const msg = (t) => box.append(el('p', 'msg', t));
     $('#v-miles').placeholder = state.lastAward ? fmtN(state.lastAward) + ' from award calculator' : 'miles';
     const miles = $('#v-miles').value !== '' ? Number($('#v-miles').value) : state.lastAward;
-    const cash = Number($('#v-cash').value), tax = Number($('#v-tax').value) || 0;
+    const cur = curInfo('#v-cur'), hk = hkdInfo();
+    const cash = Number($('#v-cash').value) / cur.per_usd, tax = (Number($('#v-tax').value) || 0) / cur.per_usd;
     if (!(miles > 0)) return msg('Enter the award price in miles, or work one out in the award calculator above.');
     if (!(cash > 0)) return msg('Enter the cash price of the same ticket.');
     const saved = cash - tax;
@@ -244,13 +250,19 @@
     const cpm = saved / miles * 100;
     const good = cpm >= MILE_VALUE_CENTS;
     const t = el('div', 'total', cpm.toLocaleString('en', { maximumFractionDigits: 2 })); t.append(el('small', null, ' US cents per mile')); box.append(t);
+    // Amounts always show in US and Hong Kong dollars, whatever currency was typed.
+    const both = (u, d = 0) => money(u, 'USD', d) + (hk ? ' · ' + money(u * hk.per_usd, 'HKD', d) : '');
+    if (hk) box.append(el('p', 'detail', `${(saved * hk.per_usd / miles * 100).toLocaleString('en', { maximumFractionDigits: 2 })} HK cents per mile`));
     const p1 = el('p', 'detail');
-    p1.append(`Using ${fmtN(miles)} miles plus ${usd(tax)} in taxes saves `, el('b', null, usd(saved)), ` of cash, or `,
-      el('b', null, (miles / saved).toLocaleString('en', { maximumFractionDigits: 1 })), ' miles per dollar saved.');
+    p1.append(`Using ${fmtN(miles)} miles plus ${both(tax)} in taxes saves `, el('b', null, both(saved)), ' of cash, or ',
+      el('b', null, (miles / saved).toLocaleString('en', { maximumFractionDigits: 1 })), ' miles per US dollar' + (hk ? ' · ' : ''));
+    if (hk) p1.append(el('b', null, (miles / saved / hk.per_usd).toLocaleString('en', { maximumFractionDigits: 1 })), ' per HK dollar');
+    p1.append(' saved.');
     box.append(p1);
+    const worth = both(miles * MILE_VALUE_CENTS / 100, 2);
     box.append(el('p', good ? 'detail' : 'warn', good
-      ? `That beats your ${MILE_VALUE_CENTS} cent benchmark. At ${MILE_VALUE_CENTS} cents these miles are worth ${usd(miles * MILE_VALUE_CENTS / 100)}, so using them is the better deal.`
-      : `That's below your ${MILE_VALUE_CENTS} cent benchmark. At ${MILE_VALUE_CENTS} cents these miles are worth ${usd(miles * MILE_VALUE_CENTS / 100)}, so paying cash may be the better deal.`));
+      ? `That beats your ${MILE_VALUE_CENTS} US cent benchmark. At ${MILE_VALUE_CENTS} US cents these miles are worth ${worth}, so using them is the better deal.`
+      : `That's below your ${MILE_VALUE_CENTS} US cent benchmark. At ${MILE_VALUE_CENTS} US cents these miles are worth ${worth}, so paying cash may be the better deal.`));
   }
 
   // ---------- rate table ----------
@@ -370,6 +382,7 @@
     for (const e of document.querySelectorAll('#earn-form input, #earn-form select')) { e.addEventListener('input', drawEarn); e.addEventListener('change', drawEarn); }
     $('#e-airline').addEventListener('change', () => { fillFares(); drawEarn(); });
     $('#e-cur').addEventListener('change', () => { if (FX) onCurrency(); drawEarn(); });
+    $('#v-cur').addEventListener('change', () => { if (FX) onCurrency('#v-cur', ['#v-cash', '#v-tax']); drawValue(); });
     for (const e of document.querySelectorAll('#value-form input')) { e.addEventListener('input', drawValue); e.addEventListener('change', drawValue); }
     for (const f of document.querySelectorAll('#earn-form, #value-form')) f.addEventListener('submit', (ev) => ev.preventDefault());
     $('#calc-form').addEventListener('submit', (ev) => ev.preventDefault());
