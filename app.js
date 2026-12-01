@@ -10,7 +10,7 @@
   const fmtDate = (s) => d3.utcFormat('%-d %b %Y')(new Date(s + 'T00:00:00Z'));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  let RATES = [], CHANGES = [], EARN = [], AIRPORTS = null, AP_INDEX = new Map();
+  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
   const SP_VERIFIED = true;
   const usd = (n, d = 0) => 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -116,34 +116,56 @@
 
   // ---------- paid ticket earnings ----------
   const bandIndex = (dist, type2) => (dist <= 750 ? 0 : dist <= 2750 ? (type2 ? 2 : 1) : dist <= 5000 ? 3 : dist <= 7500 ? 4 : 5);
+  const bandIndexJAL = (dist) => (dist <= 750 ? 0 : dist <= 2750 ? 1 : dist <= 3700 ? 2 : dist <= 5000 ? 3 : 4);
+  const JAL_DOMESTIC_ECON = 'Economy|Domestic|J, Y';
+  const earnTable = () => ($('#e-airline').value === 'JAL' ? EARN_JAL : EARN);
   function fillFares() {
     const sel = $('#e-fare');
-    const keys = [...new Map(EARN.map((r) => [`${r.cabin}|${r.fare}|${r.classes}`, r])).values()];
+    const jal = $('#e-airline').value === 'JAL';
+    const prev = sel.value;
+    const keys = [...new Map(earnTable().map((r) => [`${r.cabin}|${r.fare}|${r.classes}`, r])).values()];
     sel.replaceChildren(...keys.map((r) => new Option(`${r.cabin} ${r.fare} (${r.classes})`, `${r.cabin}|${r.fare}|${r.classes}`)));
-    sel.value = 'Business|Flex|J, C';
+    const want = jal ? 'Business|Full|J, C, D, I' : 'Business|Flex|J, C';
+    sel.value = keys.some((r) => `${r.cabin}|${r.fare}|${r.classes}` === prev) ? prev : want;
+    $('#e-jal-note').hidden = !jal;
   }
   function drawEarn() {
     const box = $('#earn-result'); box.replaceChildren();
     const msg = (t) => { box.append(el('p', 'msg', t)); $('#e-am').placeholder = 'from table'; $('#e-sp').placeholder = 'from table'; };
-    if (!EARN.length) return msg('The earning table failed to load.');
+    const jal = $('#e-airline').value === 'JAL';
+    if (!earnTable().length) return msg('The earning table failed to load.');
     if (!AIRPORTS) return msg('Loading the airport list…');
     const codes = ['#e-from', '#e-via', '#e-to'].map((q) => $(q).value.trim());
     const found = codes.map((c) => (c ? findAirport(c) : null));
     const bad = codes.filter((c, i) => c && !found[i]);
     if (bad.length) return msg(`No airport found for ${bad.join(', ')}. Try the three-letter code.`);
     if (!found[0] || !found[2]) return msg('Enter both a From and a To airport.');
+    const stops = found.filter(Boolean);
+    const domestic = (a, b) => a.country === 'JP' && b.country === 'JP';
+    // JAL: an Economy fare on a flight within Japan is counted as Economy Domestic (J, Y).
+    if (jal && $('#e-fare').value.startsWith('Economy|') && stops.every((s, i) => i === 0 || domestic(stops[i - 1], s))) $('#e-fare').value = JAL_DOMESTIC_ECON;
     const [cabin, fare, classes] = $('#e-fare').value.split('|');
     const trip = Number($('#e-trip').value);
-    const stops = found.filter(Boolean);
     let am = 0, sp = 0; const legs = [];
     for (let i = 1; i < stops.length; i++) {
       const a = stops[i - 1], b = stops[i];
       const dist = Math.round(gcMiles(a, b));
-      const idx = bandIndex(dist, TYPE2.includes(a.country) || TYPE2.includes(b.country));
-      const row = EARN.find((r) => r.cabin === cabin && r.fare === fare && r.classes === classes && r.order === idx + 1);
-      if (!row) return msg('No earning rate recorded for this fare.');
-      am += row.asia_miles; sp += row.status_points;
-      legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band})`);
+      let row;
+      if (jal) {
+        if (fare === 'Domestic' && !domestic(a, b)) return msg(`${a.iata}–${b.iata} isn't a flight within Japan, so the ${cabin} Domestic class doesn't apply. Pick another ${cabin} fare.`);
+        const dom = cabin === 'Economy' && domestic(a, b);
+        const key = dom ? JAL_DOMESTIC_ECON.split('|') : [cabin, fare, classes];
+        row = EARN_JAL.find((r) => r.cabin === key[0] && r.fare === key[1] && r.classes === key[2] && r.order === bandIndexJAL(dist) + 1);
+        if (!row) return msg('No earning rate recorded for this fare.');
+        am += Math.round(dist * row.asia_miles_pct / 100); sp += row.status_points;
+        legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band}${dom && fare !== 'Domestic' ? ', domestic J, Y' : ''}, ${row.asia_miles_pct}% miles)`);
+      } else {
+        const idx = bandIndex(dist, TYPE2.includes(a.country) || TYPE2.includes(b.country));
+        row = EARN.find((r) => r.cabin === cabin && r.fare === fare && r.classes === classes && r.order === idx + 1);
+        if (!row) return msg('No earning rate recorded for this fare.');
+        am += row.asia_miles; sp += row.status_points;
+        legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band})`);
+      }
     }
     am *= trip; sp *= trip;
     $('#e-am').placeholder = fmtN(am) + ' from table'; $('#e-sp').placeholder = fmtN(sp) + ' from table';
@@ -171,9 +193,10 @@
       fSp.append(s1, s2);
     }
     box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
-      (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : ' From Cathay\'s earning table.')));
+      (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : jal ? ' JAL Asia Miles from Cathay\'s JAL partner page; Status Points from Cathay\'s calculator.' : ' From Cathay\'s earning table.')));
     if (!(price > 0)) box.append(el('p', 'detail', 'Enter the price you paid to see earnings per dollar.'));
     if (!SP_VERIFIED) box.append(el('p', 'warn', 'Status Points figures are not yet verified.'));
+    if (jal && EARN_JAL.some((r) => !r.verified)) box.append(el('p', 'warn', 'JAL Status Points are not yet verified.'));
   }
 
   // ---------- value of miles ----------
@@ -314,6 +337,7 @@
       e.addEventListener('input', () => { drawCalc(); drawValue(); }); e.addEventListener('change', () => { drawCalc(); drawValue(); });
     }
     for (const e of document.querySelectorAll('#earn-form input, #earn-form select')) { e.addEventListener('input', drawEarn); e.addEventListener('change', drawEarn); }
+    $('#e-airline').addEventListener('change', () => { fillFares(); drawEarn(); });
     for (const e of document.querySelectorAll('#value-form input')) { e.addEventListener('input', drawValue); e.addEventListener('change', drawValue); }
     for (const f of document.querySelectorAll('#earn-form, #value-form')) f.addEventListener('submit', (ev) => ev.preventDefault());
     $('#calc-form').addEventListener('submit', (ev) => ev.preventDefault());
@@ -348,7 +372,7 @@
 
   async function load() {
     try {
-      [RATES, CHANGES, EARN] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+      [RATES, CHANGES, EARN, EARN_JAL] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json', 'data/earning-jal.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
     } catch (e) {
       $('#lede').textContent = 'The price data failed to load. Refresh the page to try again.';
       return;
