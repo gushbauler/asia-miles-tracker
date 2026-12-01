@@ -1,0 +1,242 @@
+[
+ {
+  "airline": "Cathay",
+  "effective": "2025-04-01",
+  "band": "1–750",
+  "order": 1,
+  "economy": 7000,
+  "premium": 11000,
+  "business": 16000,
+  "first": 25000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2025-04-01",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "economy": 9000,
+  "premium": 20000,
+  "business": 28000,
+  "first": 43000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2025-04-01",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "economy": 13000,
+  "premium": 23000,
+  "business": 32000,
+  "first": 50000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2025-04-01",
+  "band": "2,751–5,000",
+  "order": 4,
+  "economy": 20000,
+  "premium": 38000,
+  "business": 58000,
+  "first": 90000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2025-04-01",
+  "band": "5,001–7,500",
+  "order": 5,
+  "economy": 27000,
+  "premium": 50000,
+  "business": 88000,
+  "first": 125000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2025-04-01",
+  "band": "7,501+",
+  "order": 6,
+  "economy": 38000,
+  "premium": 75000,
+  "business": 115000,
+  "first": 160000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2026-05-01",
+  "band": "1–750",
+  "order": 1,
+  "economy": 7000,
+  "premium": 11000,
+  "business": 16000,
+  "first": 25000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2026-05-01",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "economy": 9000,
+  "premium": 18000,
+  "business": 27000,
+  "first": 43000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2026-05-01",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "economy": 13000,
+  "premium": 23000,
+  "business": 33000,
+  "first": 50000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2026-05-01",
+  "band": "2,751–5,000",
+  "order": 4,
+  "economy": 20000,
+  "premium": 39000,
+  "business": 60000,
+  "first": 90000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2026-05-01",
+  "band": "5,001–7,500",
+  "order": 5,
+  "economy": 27000,
+  "premium": 52000,
+  "business": 91000,
+  "first": 125000
+ },
+ {
+  "airline": "Cathay",
+  "effective": "2026-05-01",
+  "band": "7,501+",
+  "order": 6,
+  "economy": 38000,
+  "premium": 78000,
+  "business": 119000,
+  "first": 160000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2026-05-01",
+  "band": "1–750",
+  "order": 1,
+  "economy": 10000,
+  "premium": 14000,
+  "business": 20000,
+  "first": 30000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2026-05-01",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "economy": 15000,
+  "premium": 25000,
+  "business": 33000,
+  "first": 53000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2026-05-01",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "economy": 17500,
+  "premium": 28000,
+  "business": 37000,
+  "first": 60000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2026-05-01",
+  "band": "2,751–5,000",
+  "order": 4,
+  "economy": 27000,
+  "premium": 43000,
+  "business": 63000,
+  "first": 100000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2026-05-01",
+  "band": "5,001–7,500",
+  "order": 5,
+  "economy": 40000,
+  "premium": 55000,
+  "business": 93000,
+  "first": 135000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2026-05-01",
+  "band": "7,501+",
+  "order": 6,
+  "economy": 47000,
+  "premium": 80000,
+  "business": 120000,
+  "first": 170000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2027-01-05",
+  "band": "1–750",
+  "order": 1,
+  "economy": 12000,
+  "premium": 14000,
+  "business": 20000,
+  "first": 30000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2027-01-05",
+  "band": "751–2,750 Type 1",
+  "order": 2,
+  "economy": 15000,
+  "premium": 25000,
+  "business": 33000,
+  "first": 53000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2027-01-05",
+  "band": "751–2,750 Type 2",
+  "order": 3,
+  "economy": 21000,
+  "premium": 28000,
+  "business": 44000,
+  "first": 66000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2027-01-05",
+  "band": "2,751–5,000",
+  "order": 4,
+  "economy": 27000,
+  "premium": 43000,
+  "business": 63000,
+  "first": 110000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2027-01-05",
+  "band": "5,001–7,500",
+  "order": 5,
+  "economy": 40000,
+  "premium": 55000,
+  "business": 100000,
+  "first": 162000
+ },
+ {
+  "airline": "Partner",
+  "effective": "2027-01-05",
+  "band": "7,501+",
+  "order": 6,
+  "economy": 47000,
+  "premium": 80000,
+  "business": 130000,
+  "first": 204000
+ }
+]

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asia Miles Tracker</title>
+<meta name="description" content="Asia Miles award calculator and price history for Cathay Pacific and partner airline flights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow">Asia Miles</p>
+    <h1>Award Tracker</h1>
+    <p class="lede" id="lede">Loading prices…</p>
+  </header>
+
+  <section id="calculator" class="sec">
+    <h2>Award calculator</h2>
+    <p class="sub">Uses the prices in effect today. Type an airport code or a city, or leave the airports blank and enter a distance.</p>
+    <form id="calc-form" class="calc-form" autocomplete="off">
+      <label>Flights on
+        <select id="c-airline">
+          <option value="Cathay">Cathay Pacific</option>
+          <option value="Partner">Partner airlines</option>
+        </select>
+      </label>
+      <label>From
+        <input id="c-from" type="text" list="airports" value="HKG" placeholder="e.g. HKG">
+      </label>
+      <label>Stopover (optional)
+        <input id="c-via" type="text" list="airports" placeholder="e.g. TPE">
+      </label>
+      <label>To
+        <input id="c-to" type="text" list="airports" value="LHR" placeholder="e.g. LHR">
+      </label>
+      <label>Cabin
+        <select id="c-cabin">
+          <option value="economy">Economy</option>
+          <option value="premium">Premium Economy</option>
+          <option value="business" selected>Business</option>
+          <option value="first">First</option>
+        </select>
+      </label>
+      <label>Trip
+        <select id="c-trip">
+          <option value="1">One-way</option>
+          <option value="2" selected>Return</option>
+        </select>
+      </label>
+      <label>Travellers
+        <input id="c-pax" type="number" min="1" max="9" step="1" value="1">
+      </label>
+      <label>Or distance (miles)
+        <input id="c-dist" type="number" min="1" step="1" placeholder="if no airports">
+      </label>
+      <label class="check">
+        <input id="c-type2" type="checkbox">
+        <span>Touches Bangladesh, India, Indonesia, Japan, Nepal or Sri Lanka (only needed when you enter a distance)</span>
+      </label>
+      <datalist id="airports"></datalist>
+    </form>
+    <div class="ticket" id="calc-result" aria-live="polite"></div>
+  </section>
+
+  <section id="chart" class="sec">
+    <h2>Miles needed for a one-way award</h2>
+    <p class="sub">One-way prices by flight distance. Tags show the change from the previous chart; red means more miles. Taxes and fuel surcharges are extra.</p>
+    <div class="controls">
+      <label>Flights on
+        <select id="t-airline">
+          <option value="Cathay">Cathay Pacific</option>
+          <option value="Partner">Partner airlines</option>
+        </select>
+      </label>
+      <label>Chart in effect from
+        <select id="t-snap"></select>
+      </label>
+      <span id="t-badge"></span>
+    </div>
+    <div class="card scroll">
+      <table class="rates">
+        <thead><tr><th>Distance (miles)</th><th>Economy</th><th>Premium Economy</th><th>Business</th><th>First</th></tr></thead>
+        <tbody id="t-body"></tbody>
+      </table>
+    </div>
+    <p class="note">Type 1 and Type 2 split the 751–2,750 mile band. Type 2 is any trip that touches Bangladesh, India, Indonesia, Japan, Nepal or Sri Lanka. Type 1 is everything else in that band.</p>
+  </section>
+
+  <section id="history" class="sec">
+    <h2>How one price has moved</h2>
+    <p class="sub">Cathay Pacific and partner airline prices for the same distance and cabin. The dashed line marks today.</p>
+    <div class="controls">
+      <label>Distance <select id="h-band"></select></label>
+      <label>Cabin
+        <select id="h-cabin">
+          <option value="economy">Economy</option>
+          <option value="premium">Premium Economy</option>
+          <option value="business" selected>Business</option>
+          <option value="first">First</option>
+        </select>
+      </label>
+    </div>
+    <div class="card"><div class="chart" id="h-chart"></div></div>
+  </section>
+
+  <section id="changes" class="sec">
+    <h2>Price changes</h2>
+    <div class="card"><ul class="log" id="log"></ul></div>
+  </section>
+
+  <details class="notes">
+    <summary>Where these numbers come from</summary>
+    <p>Award prices come from Cathay's announcements as reported by The MileLion, Mainly Miles and Suitesmile, and from Cathay's own partner award notice. The date of the chart before May 2026 is approximate (April 2025), and only the prices that changed in May 2026 were reported, so the others are assumed unchanged.</p>
+    <p>Distances are straight great-circle miles between airports, from the OurAirports list of airports with scheduled flights (December 2026). A trip with a stopover adds up each flight's distance, which is how Asia Miles has priced connections in the past; Cathay doesn't publish this rule with its award chart. Cathay's own distances can differ by a few miles.</p>
+    <p>This is a personal tracker and is not affiliated with Cathay Pacific.</p>
+  </details>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const TODAY = new Date().toISOString().slice(0, 10);
+  const CABINS = ['economy', 'premium', 'business', 'first'];
+  const CABIN_NAME = { economy: 'Economy', premium: 'Premium Economy', business: 'Business', first: 'First' };
+  const TYPE2 = ['BD', 'IN', 'ID', 'JP', 'NP', 'LK'];
+  const fmtK = (n) => (n == null ? '—' : (n / 1000).toLocaleString('en', { maximumFractionDigits: 1 }) + 'k');
+  const fmtN = (n) => Number(n).toLocaleString('en');
+  const fmtDate = (s) => d3.utcFormat('%-d %b %Y')(new Date(s + 'T00:00:00Z'));
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  let RATES = [], CHANGES = [], AIRPORTS = null, AP_INDEX = new Map();
+  const state = { airline: 'Cathay', snap: null, band: null };
+
+  const snaps = (airline) => [...new Set(RATES.filter((d) => d.airline === airline).map((d) => d.effective))].sort();
+  const inEffect = (list) => { const p = list.filter((s) => s <= TODAY); return p.length ? p[p.length - 1] : list[0]; };
+
+  function gcMiles(a, b) {
+    const r = Math.PI / 180, R = 3958.8;
+    const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function findAirport(text) {
+    const t = text.trim();
+    const m = t.toUpperCase().match(/^([A-Z0-9]{3})\b/);
+    if (m && AP_INDEX.has(m[1])) return AP_INDEX.get(m[1]);
+    const low = t.toLowerCase();
+    let fallback = null;
+    for (const a of AP_INDEX.values()) {
+      if ((a.city || '').toLowerCase() === low) { if (/International/i.test(a.name)) return a; fallback = fallback || a; }
+    }
+    return fallback;
+  }
+
+  // ---------- lede ----------
+  function drawLede() {
+    const p = $('#lede'); p.replaceChildren();
+    p.append('Asia Miles prices for Cathay Pacific flights last changed on ', el('b', null, fmtDate(inEffect(snaps('Cathay')))), '. ');
+    const up = CHANGES.filter((d) => d.date > TODAY).sort((a, b) => d3.ascending(a.date, b.date))[0];
+    p.append(up ? `Next announced change: ${up.title}, from ${fmtDate(up.date)}.` : 'No upcoming change has been announced.');
+  }
+
+  // ---------- calculator ----------
+  function drawCalc() {
+    const box = $('#calc-result'); box.replaceChildren();
+    const msg = (t) => box.append(el('p', 'msg', t));
+    const airline = $('#c-airline').value;
+    const cabin = $('#c-cabin').value;
+    const trip = Number($('#c-trip').value);
+    const pax = Math.max(1, Math.floor(Number($('#c-pax').value) || 1));
+    let dist = Number($('#c-dist').value);
+    let type2 = $('#c-type2').checked;
+    let route = null;
+    const codes = ['#c-from', '#c-via', '#c-to'].map((s) => $(s).value.trim());
+    if (codes[0] || codes[2]) {
+      if (!AIRPORTS) return msg('Loading the airport list…');
+      const found = codes.map((c) => (c ? findAirport(c) : null));
+      const bad = codes.filter((c, i) => c && !found[i]);
+      if (bad.length) return msg(`No airport found for ${bad.join(', ')}. Try the three-letter code.`);
+      if (!found[0] || !found[2]) return msg('Enter both a From and a To airport.');
+      const stops = found.filter(Boolean);
+      const legs = [];
+      for (let i = 1; i < stops.length; i++) legs.push(gcMiles(stops[i - 1], stops[i]));
+      dist = Math.round(d3.sum(legs));
+      type2 = stops.some((a) => TYPE2.includes(a.country));
+      route = { stops, legs };
+    }
+    if (!(dist > 0)) return msg('Enter two airports or a flight distance in miles.');
+    const eff = inEffect(snaps(airline));
+    const chart = RATES.filter((d) => d.airline === airline && d.effective === eff).sort((a, b) => a.order - b.order);
+    const pick = (list) => {
+      if (dist <= 750) return list[0];
+      if (dist <= 2750) return list.find((d) => d.band.endsWith(type2 ? 'Type 2' : 'Type 1'));
+      if (dist <= 5000) return list.find((d) => d.band.startsWith('2,751'));
+      if (dist <= 7500) return list.find((d) => d.band.startsWith('5,001'));
+      return list.find((d) => d.band.startsWith('7,501'));
+    };
+    const band = pick(chart);
+    if (!band || band[cabin] == null) return msg('No price recorded for this distance and cabin.');
+    const each = band[cabin], total = each * trip * pax;
+
+    if (route) {
+      box.append(el('div', 'route', route.stops.map((a) => a.iata).join(' → ') + `  ·  ${fmtN(dist)} mi`));
+    }
+    const t = el('div', 'total', fmtN(total)); t.append(el('small', null, ' miles')); box.append(t);
+    const d = el('p', 'detail');
+    d.append(el('b', null, fmtN(each)), ` miles per one-way ${CABIN_NAME[cabin]} flight${airline === 'Partner' ? ' on a partner airline' : ''} in the ${band.band} mile band` +
+      (trip > 1 ? ', × 2 for a return' : '') + (pax > 1 ? `, × ${pax} travellers` : '') + `. Prices in effect from ${fmtDate(eff)}.`);
+    box.append(d);
+    if (route) {
+      const names = route.stops.map((a) => `${a.iata} ${a.city || a.name}`).join(' → ');
+      box.append(el('p', 'detail', `${names}` +
+        (route.legs.length > 1 ? `: ${route.legs.map((l) => fmtN(Math.round(l))).join(' + ')} miles` : '') +
+        (type2 && dist > 750 && dist <= 2750 ? '. Type 2 price, because the trip touches one of the Type 2 countries.' : '.')));
+    }
+    const nextEff = snaps(airline).find((s) => s > TODAY);
+    if (nextEff) {
+      const nb = pick(RATES.filter((r) => r.airline === airline && r.effective === nextEff).sort((a, b) => a.order - b.order));
+      if (nb && nb[cabin] != null && nb[cabin] !== each) {
+        const f = el('p', 'future');
+        f.append(`From ${fmtDate(nextEff)} this trip will cost `, el('b', null, fmtN(nb[cabin] * trip * pax)), ' miles.');
+        box.append(f);
+      }
+    }
+    const edge = [750, 2750, 5000, 7500].find((b) => Math.abs(dist - b) <= 30);
+    if (edge) box.append(el('p', 'warn', `This trip is within 30 miles of the ${fmtN(edge)} mile band edge. Cathay's own distance may put it in the neighbouring band, so check the price when you book.`));
+  }
+
+  // ---------- rate table ----------
+  function drawSnapSelect() {
+    const sel = $('#t-snap');
+    const list = snaps(state.airline);
+    if (!state.snap || !list.includes(state.snap)) state.snap = inEffect(list);
+    sel.replaceChildren(...list.slice().reverse().map((s) => new Option(fmtDate(s) + (s > TODAY ? ' (announced)' : ''), s)));
+    sel.value = state.snap;
+    const cur = inEffect(list);
+    const b = el('span', 'badge' + (state.snap > TODAY ? ' future' : ''),
+      state.snap > TODAY ? 'Announced, not yet in effect' : state.snap === cur ? 'In effect now' : 'Older chart');
+    $('#t-badge').replaceChildren(b);
+  }
+  function drawTable() {
+    const tb = $('#t-body'); tb.replaceChildren();
+    const rows = RATES.filter((d) => d.airline === state.airline && d.effective === state.snap).sort((a, b) => a.order - b.order);
+    const list = snaps(state.airline);
+    const prevSnap = list[list.indexOf(state.snap) - 1];
+    for (const r of rows) {
+      const prev = prevSnap && RATES.find((d) => d.airline === r.airline && d.effective === prevSnap && d.band === r.band);
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = r.band;
+      for (const c of CABINS) {
+        const td = tr.insertCell();
+        td.append(el('span', 'm', fmtK(r[c])));
+        const diff = prev && r[c] != null && prev[c] != null ? r[c] - prev[c] : 0;
+        if (diff) td.append(el('span', 'chip ' + (diff > 0 ? 'up' : 'down'), (diff > 0 ? '+' : '−') + fmtK(Math.abs(diff))));
+      }
+    }
+  }
+
+  // ---------- history chart ----------
+  function drawBandSelect() {
+    const bands = [...new Map(RATES.slice().sort((a, b) => a.order - b.order).map((d) => [d.band, d])).keys()];
+    if (!state.band) state.band = bands.find((b) => b.startsWith('7,501')) || bands[0];
+    const sel = $('#h-band');
+    sel.replaceChildren(...bands.map((b) => new Option(b, b)));
+    sel.value = state.band;
+  }
+  function drawHistory() {
+    const box = $('#h-chart'); box.replaceChildren();
+    const cabin = $('#h-cabin').value;
+    const parse = (s) => new Date(s + 'T00:00:00Z');
+    const colors = ['var(--accent)', 'var(--series-2)'];
+    const series = ['Cathay', 'Partner'].map((a, i) => ({
+      name: a === 'Cathay' ? 'Cathay Pacific' : 'Partner airlines', color: colors[i],
+      pts: RATES.filter((d) => d.airline === a && d.band === state.band && d[cabin] != null)
+        .sort((x, y) => d3.ascending(x.effective, y.effective))
+        .map((d) => ({ date: parse(d.effective), eff: d.effective, v: d[cabin] })),
+    })).filter((s) => s.pts.length);
+    if (!series.length) { box.textContent = 'No prices recorded for this distance and cabin.'; return; }
+    const W = Math.max(280, box.clientWidth), H = 260;
+    const all = series.flatMap((s) => s.pts);
+    const todayD = parse(TODAY);
+    const maxD = d3.max([todayD, d3.max(all, (d) => d.date)]);
+    const x = d3.scaleUtc().domain([d3.min(all, (d) => d.date), d3.utcMonth.offset(maxD, 2)]);
+    const y = d3.scaleLinear().domain([0, d3.max(all, (d) => d.v) * 1.15]).nice();
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `Miles for ${CABIN_NAME[cabin]} on flights of ${state.band} miles, by date each chart took effect`);
+    const yAxis = svg.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(fmtK));
+    const left = (d3.max(yAxis.selectAll('text').nodes(), (n) => n.getComputedTextLength()) || 30) + 14;
+    const m = { l: left, r: 16, t: 28, b: 28 };
+    x.range([m.l, W - m.r]); y.range([H - m.b, m.t]);
+    yAxis.attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(fmtK));
+    yAxis.select('.domain').remove();
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickSizeOuter(0));
+    svg.append('line').attr('x1', x(todayD)).attr('x2', x(todayD)).attr('y1', m.t - 8).attr('y2', H - m.b)
+      .style('stroke', 'var(--muted)').style('stroke-dasharray', '3 3');
+    svg.append('text').attr('class', 'lbl').attr('x', x(todayD)).attr('y', m.t - 12).attr('text-anchor', 'middle').text('Today');
+    const line = d3.line().x((d) => x(d.date)).y((d) => y(d.v)).curve(d3.curveStepAfter);
+    const topLast = d3.max(series, (s) => s.pts[s.pts.length - 1].v);
+    for (const s of series) {
+      const last = s.pts[s.pts.length - 1];
+      const ext = [...s.pts, { ...last, date: d3.max([maxD, last.date]) }];
+      svg.append('path').datum(ext).attr('d', line).style('fill', 'none').style('stroke', s.color).style('stroke-width', 2);
+      svg.append('text').attr('class', 'lbl').attr('x', x(ext[ext.length - 1].date)).attr('y', y(last.v) + (last.v >= topLast ? -8 : 16))
+        .attr('text-anchor', 'end').text(s.name);
+    }
+    const tip = el('div', 'tip'); tip.hidden = true; box.append(tip);
+    for (const s of series) {
+      svg.append('g').selectAll('circle').data(s.pts).join('circle')
+        .attr('cx', (d) => x(d.date)).attr('cy', (d) => y(d.v)).attr('r', 5)
+        .style('fill', s.color).style('stroke', 'var(--panel)').style('stroke-width', 2)
+        .on('pointerenter', (ev, d) => {
+          tip.replaceChildren(el('b', null, fmtN(d.v) + ' miles'), el('span', null, ` · ${s.name}, from ${fmtDate(d.eff)}`));
+          tip.hidden = false;
+          const px = x(d.date) / W * box.clientWidth, py = y(d.v) / H * box.clientHeight;
+          tip.style.left = Math.min(Math.max(0, px - tip.offsetWidth / 2), box.clientWidth - tip.offsetWidth) + 'px';
+          tip.style.top = Math.max(0, py - tip.offsetHeight - 12) + 'px';
+        })
+        .on('pointerleave', () => { tip.hidden = true; });
+    }
+  }
+
+  // ---------- change log ----------
+  function drawLog() {
+    const ul = $('#log'); ul.replaceChildren();
+    for (const d of CHANGES.slice().sort((a, b) => d3.descending(a.date, b.date))) {
+      const li = el('li');
+      const t = el('time', null, fmtDate(d.date)); t.dateTime = d.date;
+      const body = el('div');
+      body.append(el('p', null, d.summary));
+      const meta = el('div', 'meta');
+      meta.append(el('span', 'badge' + (d.date > TODAY ? ' future' : ''), d.date > TODAY ? 'Announced' : d.title));
+      if (d.date > TODAY) meta.append(el('span', null, d.title));
+      if (d.link && /^https?:\/\//.test(d.link)) { const a = el('a', null, 'Source'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener'; meta.append(a); }
+      body.append(meta); li.append(t, body); ul.append(li);
+    }
+  }
+
+  // ---------- wiring ----------
+  function wire() {
+    for (const e of document.querySelectorAll('#calc-form input, #calc-form select')) {
+      e.addEventListener('input', drawCalc); e.addEventListener('change', drawCalc);
+    }
+    $('#calc-form').addEventListener('submit', (ev) => ev.preventDefault());
+    $('#t-airline').addEventListener('change', (ev) => { state.airline = ev.target.value; state.snap = null; drawSnapSelect(); drawTable(); });
+    $('#t-snap').addEventListener('change', (ev) => { state.snap = ev.target.value; drawSnapSelect(); drawTable(); });
+    $('#h-band').addEventListener('change', (ev) => { state.band = ev.target.value; drawHistory(); });
+    $('#h-cabin').addEventListener('change', drawHistory);
+    let w = 0;
+    new ResizeObserver(() => { const nw = $('#h-chart').clientWidth; if (nw !== w) { w = nw; drawHistory(); } }).observe($('#h-chart'));
+  }
+
+  async function load() {
+    try {
+      [RATES, CHANGES] = await Promise.all(['data/rates.json', 'data/changes.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+    } catch (e) {
+      $('#lede').textContent = 'The price data failed to load. Refresh the page to try again.';
+      return;
+    }
+    drawLede(); drawSnapSelect(); drawTable(); drawBandSelect(); drawHistory(); drawLog(); drawCalc(); wire();
+    try {
+      AIRPORTS = await fetch('data/airports.json').then((r) => r.json());
+      AP_INDEX = new Map(AIRPORTS.map((a) => [a.iata.toUpperCase(), a]));
+      const dl = $('#airports');
+      dl.replaceChildren(...AIRPORTS.map((a) => { const o = document.createElement('option'); o.value = a.iata; o.label = `${a.city || ''}, ${a.name} (${a.country})`; return o; }));
+    } catch (e) {
+      AIRPORTS = null;
+      $('#calc-result').replaceChildren(el('p', 'msg', 'The airport list failed to load. Enter a distance instead, or refresh the page.'));
+      return;
+    }
+    drawCalc();
+  }
+  load();
+})();
