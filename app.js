@@ -13,11 +13,11 @@
   let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], FX = null, AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
   const SP_VERIFIED = true;
-  const CUR_LABEL = { TWD: 'TWD (NTD)', CNY: 'CNY (RMB)' };
+  const CUR_LABEL = { TWD: 'NTD', CNY: 'RMB' };
   const curInfo = () => (FX && FX.currencies.find((c) => c.code === $('#e-cur').value)) || { code: 'USD', per_usd: 1, unit: 1 };
   const money = (n, code, d = 0) => (code === 'USD' ? 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d }) : new Intl.NumberFormat('en', { style: 'currency', currency: code, minimumFractionDigits: d, maximumFractionDigits: d }).format(n));
   const rate = (x) => (x >= 1 ? x.toLocaleString('en', { maximumFractionDigits: 2 }) : x.toLocaleString('en', { maximumSignificantDigits: 2 }));
-  const unitLabel = (c) => (c.unit > 1 ? money(c.unit, c.code) : c.code);
+  const unitLabel = (c) => (c.unit > 1 ? money(c.unit, c.code) : CUR_LABEL[c.code] || c.code);
   function fillCurrencies() {
     if (!FX) return;
     const sel = $('#e-cur');
