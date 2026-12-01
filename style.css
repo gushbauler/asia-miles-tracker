@@ -75,6 +75,12 @@ input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visibl
 .ticket .detail, .ticket .warn, .ticket .future { grid-column: 1 / -1; margin: 0; font-size: 0.9rem; color: var(--muted); }
 .ticket .detail b, .ticket .future b { color: var(--fg); font-weight: 600; }
 .ticket .warn { color: var(--warn); }
+.ticket .figs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ticket .fig { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 8px; background: var(--accent-soft); min-width: 0; }
+.ticket .fig.sp { background: color-mix(in srgb, var(--series-2) 14%, transparent); }
+.ticket .fig.sp .total { color: var(--series-2); }
+.ticket .fig.am .total { color: var(--accent); }
+.ticket .fig .detail { grid-column: auto; }
 .ticket .msg { grid-column: 1 / -1; margin: 0; color: var(--muted); }
 
 table.rates { border-collapse: collapse; width: 100%; min-width: 540px; font-variant-numeric: tabular-nums; }

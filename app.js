@@ -151,21 +151,28 @@
     const amUse = amIn !== '' ? Number(amIn) : am, spUse = spIn !== '' ? Number(spIn) : sp;
     const price = Number($('#e-price').value);
     box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
-    const t = el('div', 'total', fmtN(amUse)); t.append(el('small', null, ` Asia Miles  ·  ${fmtN(spUse)} Status Points`)); box.append(t);
+    const figs = el('div', 'figs');
+    const fig = (cls, value, label) => {
+      const f = el('div', 'fig ' + cls);
+      const t = el('div', 'total', fmtN(value)); t.append(el('small', null, ' ' + label));
+      f.append(t); figs.append(f); return f;
+    };
+    const fAm = fig('am', amUse, 'Asia Miles');
+    const fSp = fig('sp', spUse, 'Status Points');
+    box.append(figs);
+    if (price > 0) {
+      const a1 = el('p', 'detail'); a1.append(el('b', null, (amUse / price).toLocaleString('en', { maximumFractionDigits: 2 })), ' per US dollar');
+      const a2 = el('p', 'detail'); a2.append(el('b', null, amUse ? usd(price / amUse, 3) : '—'), ' per Asia Mile');
+      const worth = amUse * MILE_VALUE_CENTS / 100;
+      const a3 = el('p', 'detail'); a3.append('Worth ', el('b', null, usd(worth)), ` at ${MILE_VALUE_CENTS}¢, ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back`);
+      fAm.append(a1, a2, a3);
+      const s1 = el('p', 'detail'); s1.append(el('b', null, (spUse / price).toLocaleString('en', { maximumFractionDigits: 3 })), ' per US dollar');
+      const s2 = el('p', 'detail'); s2.append(el('b', null, spUse ? usd(price / spUse, 2) : '—'), ' per Status Point');
+      fSp.append(s1, s2);
+    }
     box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
       (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : ' From Cathay\'s earning table.')));
-    if (!(price > 0)) { box.append(el('p', 'detail', 'Enter the price you paid to see earnings per dollar.')); return; }
-    const p1 = el('p', 'detail');
-    p1.append(el('b', null, (amUse / price).toLocaleString('en', { maximumFractionDigits: 2 })), ' Asia Miles per US dollar, or ',
-      el('b', null, amUse ? usd(price / amUse, 3) : '—'), ' per Asia Mile.');
-    const p2 = el('p', 'detail');
-    p2.append(el('b', null, (spUse / price).toLocaleString('en', { maximumFractionDigits: 3 })), ' Status Points per US dollar, or ',
-      el('b', null, spUse ? usd(price / spUse, 2) : '—'), ' per Status Point.');
-    const worth = amUse * MILE_VALUE_CENTS / 100;
-    const p3 = el('p', 'detail');
-    p3.append(`At your ${MILE_VALUE_CENTS} cents a mile, the miles earned are worth `, el('b', null, usd(worth)),
-      `, about ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back on the fare.`);
-    box.append(p1, p2, p3);
+    if (!(price > 0)) box.append(el('p', 'detail', 'Enter the price you paid to see earnings per dollar.'));
     if (!SP_VERIFIED) box.append(el('p', 'warn', 'Status Points figures are not yet verified.'));
   }
 
