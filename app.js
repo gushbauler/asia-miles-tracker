@@ -46,7 +46,7 @@
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
   // City codes covering several airports are measured from the city's main airport.
-  const METRO = { NYC: ['JFK', 'New York'], SEL: ['ICN', 'Seoul'], TYO: ['HND', 'Tokyo'], OSA: ['KIX', 'Osaka'], LON: ['LHR', 'London'], PAR: ['CDG', 'Paris'], MIL: ['MXP', 'Milan'], ROM: ['FCO', 'Rome'], CHI: ['ORD', 'Chicago'], WAS: ['IAD', 'Washington'], BJS: ['PEK', 'Beijing'], JKT: ['CGK', 'Jakarta'], MOW: ['SVO', 'Moscow'], STO: ['ARN', 'Stockholm'], BUE: ['EZE', 'Buenos Aires'], SAO: ['GRU', 'Sao Paulo'], RIO: ['GIG', 'Rio de Janeiro'], YTO: ['YYZ', 'Toronto'], YMQ: ['YUL', 'Montreal'], YEA: ['YEG', 'Edmonton'], DTT: ['DTW', 'Detroit'], SPK: ['CTS', 'Sapporo'], REK: ['KEF', 'Reykjavik'], BUH: ['OTP', 'Bucharest'] };
+  const METRO = { NYC: ['JFK', 'New York'], SEL: ['ICN', 'Seoul'], TYO: ['NRT', 'Tokyo'], OSA: ['KIX', 'Osaka'], LON: ['LHR', 'London'], PAR: ['CDG', 'Paris'], MIL: ['MXP', 'Milan'], ROM: ['FCO', 'Rome'], CHI: ['ORD', 'Chicago'], WAS: ['IAD', 'Washington'], BJS: ['PEK', 'Beijing'], JKT: ['CGK', 'Jakarta'], MOW: ['SVO', 'Moscow'], STO: ['ARN', 'Stockholm'], BUE: ['EZE', 'Buenos Aires'], SAO: ['GRU', 'Sao Paulo'], RIO: ['GIG', 'Rio de Janeiro'], YTO: ['YYZ', 'Toronto'], YMQ: ['YUL', 'Montreal'], YEA: ['YEG', 'Edmonton'], DTT: ['DTW', 'Detroit'], SPK: ['CTS', 'Sapporo'], REK: ['KEF', 'Reykjavik'], BUH: ['OTP', 'Bucharest'] };
   function findAirport(text) {
     const t = text.trim();
     const m = t.toUpperCase().match(/^([A-Z0-9]{3})\b/);
