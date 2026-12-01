@@ -275,7 +275,7 @@
       wrap.append(el('p', 'detail', 'Price levels: tap the one matching the Status Points on your booking screen' + ($('#e-letter').value ? ` (fare letter ${$('#e-letter').value} picks it for you)` : '') + '.'));
       const names = levels.length === 3 ? ['Higher', 'Middle', 'Lowest'] : levels.length === 2 ? ['Higher', 'Lower'] : null;
       levels.forEach((l, i) => {
-        const k = keyOf(l.r), on = k === $('#e-fare').value || (l.r.cabin === cabin && l.r.fare === fare && l.r.classes === classes);
+        const k = keyOf(l.r), on = l.res.am === am && l.res.sp === sp;
         const b = el('button', 'level' + (on ? ' on' : ''));
         b.type = 'button'; b.setAttribute('aria-pressed', String(on));
         const name = pt ? `${l.r.fare ? l.r.fare + ' · ' : ''}${l.r.asia_miles_pct}% miles` : (names ? names[i] : `Level ${i + 1}`);
