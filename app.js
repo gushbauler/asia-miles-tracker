@@ -213,11 +213,11 @@
       const worthUsd = amUse * MILE_VALUE_CENTS / 100;
       const a1 = pair((p, c) => p.append(el('b', null, rate(amUse / c.paid)), ` per ${c.code}`));
       const a2 = pair((p, c) => p.append(el('b', null, amUse ? money(c.paid / amUse, c.code, dp(c.paid / amUse)) : '—'))); a2.append(' per Asia Mile');
-      const a3 = pair((p, c) => { if (c.code === 'USD') p.append('Worth '); p.append(el('b', null, money(worthUsd / usdPaid * c.paid, c.code))); });
+      const a3 = pair((p, c) => { if (c.code === 'USD') p.append('Worth '); p.append(el('b', null, money(worthUsd / usdPaid * c.paid, c.code, 2))); });
       a3.append(` at ${MILE_VALUE_CENTS} US cents a mile, ${(worthUsd / usdPaid * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back`);
       fAm.append(a1, a2, a3);
       const s1 = pair((p, c) => p.append(el('b', null, rate(spUse / c.paid)), ` per ${c.code}`));
-      const s2 = pair((p, c) => p.append(el('b', null, spUse ? money(c.paid / spUse, c.code, Math.min(2, dp(c.paid / spUse))) : '—'))); s2.append(' per Status Point');
+      const s2 = pair((p, c) => p.append(el('b', null, spUse ? money(c.paid / spUse, c.code, 2) : '—'))); s2.append(' per Status Point');
       fSp.append(s1, s2);
     }
     box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
