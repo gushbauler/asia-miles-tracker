@@ -79,6 +79,11 @@
     try { localStorage.setItem('am-lede-hidden', $('#lede').textContent); } catch (e) { /* storage blocked */ }
     $('#lede-wrap').hidden = true;
   });
+  // Tapping the page title brings a hidden notice back.
+  $('header.top h1').addEventListener('click', () => {
+    try { localStorage.removeItem('am-lede-hidden'); } catch (e) { /* storage blocked */ }
+    $('#lede-wrap').hidden = false;
+  });
 
   // ---------- calculator ----------
   function drawCalc() {
