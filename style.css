@@ -131,7 +131,7 @@ table.rates { border-collapse: collapse; width: 100%; min-width: 540px; font-var
 /* more options */
 .calc-form .more { grid-column: 1 / -1; }
 .more summary { cursor: pointer; font-size: 0.85rem; color: var(--accent); width: max-content; }
-.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; align-items: end; }
 .more-grid .check { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
 [hidden] { display: none !important; }
 
