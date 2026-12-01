@@ -71,7 +71,14 @@
     p.append('Asia Miles prices for Cathay Pacific flights last changed on ', el('b', null, fmtDate(inEffect(snaps('Cathay')))), '. ');
     const up = CHANGES.filter((d) => d.date > TODAY).sort((a, b) => d3.ascending(a.date, b.date))[0];
     p.append(up ? `Next announced change: ${up.title}, from ${fmtDate(up.date)}.` : 'No upcoming change has been announced.');
+    // Hidden notices stay hidden in this browser until the text changes (a new price change).
+    let hid = null; try { hid = localStorage.getItem('am-lede-hidden'); } catch (e) { /* storage blocked */ }
+    $('#lede-wrap').hidden = hid === p.textContent;
   }
+  $('#lede-hide').addEventListener('click', () => {
+    try { localStorage.setItem('am-lede-hidden', $('#lede').textContent); } catch (e) { /* storage blocked */ }
+    $('#lede-wrap').hidden = true;
+  });
 
   // ---------- calculator ----------
   function drawCalc() {

@@ -46,6 +46,10 @@ h2 { font-size: 1.3rem; font-weight: 500; }
 .eyebrow { margin: 0 0 4px; font: 500 0.75rem var(--font-code); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .lede { margin: 10px 0 0; color: var(--muted); max-width: 65ch; }
 .lede b { color: var(--fg); font-weight: 600; }
+.lede-wrap { display: flex; align-items: flex-start; gap: 8px; max-width: calc(65ch + 40px); }
+.lede-hide { flex: none; margin-top: 8px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.lede-hide:hover { color: var(--fg); background: var(--accent-soft); }
+.lede-hide:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .sub, .note { margin: 0; color: var(--muted); max-width: 65ch; }
 .note { font-size: 0.85rem; }

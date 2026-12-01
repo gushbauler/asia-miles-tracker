@@ -8,14 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201r">
+<link rel="stylesheet" href="style.css?v=20261201s">
 </head>
 <body>
 <main class="wrap">
   <header class="top">
     <p class="eyebrow">Asia Miles</p>
     <h1>Award Tracker</h1>
-    <p class="lede" id="lede">Loading prices…</p>
+    <div class="lede-wrap" id="lede-wrap">
+      <p class="lede" id="lede">Loading prices…</p>
+      <button type="button" class="lede-hide" id="lede-hide" aria-label="Hide this notice" title="Hide until prices change again">×</button>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -237,6 +240,6 @@
   </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="app.js?v=20261201r"></script>
+<script src="app.js?v=20261201s"></script>
 </body>
 </html>
