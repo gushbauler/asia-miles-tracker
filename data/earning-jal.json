@@ -8,7 +8,7 @@
   "order": 1,
   "asia_miles_pct": 150,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -19,7 +19,7 @@
   "order": 2,
   "asia_miles_pct": 150,
   "status_points": 25,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -30,7 +30,7 @@
   "order": 3,
   "asia_miles_pct": 150,
   "status_points": 50,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -41,7 +41,7 @@
   "order": 4,
   "asia_miles_pct": 150,
   "status_points": 70,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -52,7 +52,7 @@
   "order": 5,
   "asia_miles_pct": 150,
   "status_points": 90,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -63,7 +63,7 @@
   "order": 1,
   "asia_miles_pct": 125,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -74,7 +74,7 @@
   "order": 2,
   "asia_miles_pct": 125,
   "status_points": 25,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -85,7 +85,7 @@
   "order": 3,
   "asia_miles_pct": 125,
   "status_points": 50,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -96,7 +96,7 @@
   "order": 4,
   "asia_miles_pct": 125,
   "status_points": 70,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -107,7 +107,7 @@
   "order": 5,
   "asia_miles_pct": 125,
   "status_points": 90,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -118,7 +118,7 @@
   "order": 1,
   "asia_miles_pct": 125,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -129,7 +129,7 @@
   "order": 2,
   "asia_miles_pct": 125,
   "status_points": 25,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -140,7 +140,7 @@
   "order": 3,
   "asia_miles_pct": 125,
   "status_points": 45,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -151,7 +151,7 @@
   "order": 4,
   "asia_miles_pct": 125,
   "status_points": 60,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -162,7 +162,7 @@
   "order": 5,
   "asia_miles_pct": 125,
   "status_points": 75,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -173,7 +173,7 @@
   "order": 1,
   "asia_miles_pct": 70,
   "status_points": 5,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -184,7 +184,7 @@
   "order": 2,
   "asia_miles_pct": 70,
   "status_points": 10,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -195,7 +195,7 @@
   "order": 3,
   "asia_miles_pct": 70,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -206,7 +206,7 @@
   "order": 4,
   "asia_miles_pct": 70,
   "status_points": 20,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -217,7 +217,7 @@
   "order": 5,
   "asia_miles_pct": 70,
   "status_points": 25,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -228,7 +228,7 @@
   "order": 1,
   "asia_miles_pct": 100,
   "status_points": 5,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -239,7 +239,7 @@
   "order": 2,
   "asia_miles_pct": 100,
   "status_points": 10,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -250,7 +250,7 @@
   "order": 3,
   "asia_miles_pct": 100,
   "status_points": 20,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -261,7 +261,7 @@
   "order": 4,
   "asia_miles_pct": 100,
   "status_points": 25,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -272,7 +272,7 @@
   "order": 5,
   "asia_miles_pct": 100,
   "status_points": 35,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -283,7 +283,7 @@
   "order": 1,
   "asia_miles_pct": 50,
   "status_points": 5,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -294,7 +294,7 @@
   "order": 2,
   "asia_miles_pct": 50,
   "status_points": 10,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -305,7 +305,7 @@
   "order": 3,
   "asia_miles_pct": 50,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -316,7 +316,7 @@
   "order": 4,
   "asia_miles_pct": 50,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -327,7 +327,7 @@
   "order": 5,
   "asia_miles_pct": 50,
   "status_points": 20,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -338,7 +338,7 @@
   "order": 1,
   "asia_miles_pct": 100,
   "status_points": 5,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -349,7 +349,7 @@
   "order": 2,
   "asia_miles_pct": 100,
   "status_points": 10,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -360,7 +360,7 @@
   "order": 3,
   "asia_miles_pct": 100,
   "status_points": 20,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -371,7 +371,7 @@
   "order": 4,
   "asia_miles_pct": 100,
   "status_points": 25,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -382,7 +382,7 @@
   "order": 5,
   "asia_miles_pct": 100,
   "status_points": 35,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -393,7 +393,7 @@
   "order": 1,
   "asia_miles_pct": 50,
   "status_points": 5,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -404,7 +404,7 @@
   "order": 2,
   "asia_miles_pct": 50,
   "status_points": 10,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -415,7 +415,7 @@
   "order": 3,
   "asia_miles_pct": 50,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -426,7 +426,7 @@
   "order": 4,
   "asia_miles_pct": 50,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -437,7 +437,7 @@
   "order": 5,
   "asia_miles_pct": 50,
   "status_points": 20,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -448,7 +448,7 @@
   "order": 1,
   "asia_miles_pct": 50,
   "status_points": 5,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -459,7 +459,7 @@
   "order": 2,
   "asia_miles_pct": 50,
   "status_points": 10,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -470,7 +470,7 @@
   "order": 3,
   "asia_miles_pct": 50,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -481,7 +481,7 @@
   "order": 4,
   "asia_miles_pct": 50,
   "status_points": 15,
-  "verified": false
+  "verified": true
  },
  {
   "airline": "JAL",
@@ -492,6 +492,6 @@
   "order": 5,
   "asia_miles_pct": 50,
   "status_points": 20,
-  "verified": false
+  "verified": true
  }
 ]
