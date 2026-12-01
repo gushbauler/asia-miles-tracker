@@ -212,7 +212,7 @@
     sel.value = pick ? keyOf(pick) : '';
     sel.dataset.level = sel.value;
   }
-  const CX_TPE_JP = ['KIX', 'FUK', 'NRT', 'HND'];
+  const CX_TPE_JP = ['KIX', 'FUK', 'NGO', 'NRT', 'HND'];
   function drawEarn() {
     const box = $('#earn-result'); box.replaceChildren();
     const msg = (t) => { box.append(el('p', 'msg', t)); $('#e-am').placeholder = 'from table'; $('#e-sp').placeholder = 'from table'; };
@@ -278,7 +278,7 @@
     const price = Number($('#e-price').value);
     const cur = curInfo();
     box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
-    if (hkgAdded) box.append(el('p', 'detail', 'Cathay flights connect in Hong Kong, so HKG was added to this route (only TPE to and from KIX, FUK, NRT and HND fly nonstop).'));
+    if (hkgAdded) box.append(el('p', 'detail', 'Cathay flights connect in Hong Kong, so HKG was added to this route (only TPE to and from KIX, FUK, NGO, NRT and HND fly nonstop).'));
     if (levels.length > 1) {
       const wrap = el('div', 'levels');
       wrap.append(el('p', 'detail', 'Price levels: tap the one matching the Status Points on your booking screen' + ($('#e-letter').value ? ` (fare letter ${$('#e-letter').value} picks it for you)` : '') + '.'));
