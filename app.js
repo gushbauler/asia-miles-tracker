@@ -391,6 +391,7 @@
       if (panel) panel.hidden = t !== name;
       if (tab) { tab.setAttribute('aria-selected', String(t === name)); tab.tabIndex = t === name ? 0 : -1; }
     }
+    const vp = document.getElementById('value-panel'); if (vp) vp.hidden = !(name === 'cash' || name === 'redemption');
     if (name === 'award-chart' && RATES.length) drawHistory();
   }
   window.addEventListener('hashchange', showTab);

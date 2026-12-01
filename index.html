@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201h">
+<link rel="stylesheet" href="style.css?v=20261201i">
 </head>
 <body>
 <main class="wrap">
@@ -132,9 +132,13 @@
       <div class="ticket" id="calc-result" aria-live="polite"></div>
     </section>
 
+  </div>
+
+  <!-- ===== Miles vs cash: shown on the Cash and Redemption tabs ===== -->
+  <div class="panel" id="value-panel">
     <section id="value" class="sec">
       <h2>Miles vs cash</h2>
-      <p class="sub">Is this award worth it against your 1.2 cents per mile benchmark? Uses the award above unless you type another.</p>
+      <p class="sub">Is this award worth it against your 1.2 cents per mile benchmark? Uses the award from the award calculator on the Redemption tab unless you type another.</p>
       <form id="value-form" class="calc-form" autocomplete="off">
         <label>Cash price (USD)
           <input id="v-cash" type="number" min="0" step="1" value="4000">
@@ -209,6 +213,6 @@
   </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="app.js?v=20261201h"></script>
+<script src="app.js?v=20261201i"></script>
 </body>
 </html>
