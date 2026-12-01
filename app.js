@@ -192,7 +192,7 @@
     const amIn = $('#e-am').value, spIn = $('#e-sp').value;
     const amUse = amIn !== '' ? Number(amIn) : am, spUse = spIn !== '' ? Number(spIn) : sp;
     const price = Number($('#e-price').value);
-    const cur = curInfo(), per = price / cur.unit;
+    const cur = curInfo();
     box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
     const figs = el('div', 'figs');
     const fig = (cls, value, label) => {
@@ -205,13 +205,19 @@
     box.append(figs);
     if (price > 0) {
       const dp = (x) => (x >= 100 ? 0 : x >= 1 ? 2 : 3);
-      const a1 = el('p', 'detail'); a1.append(el('b', null, rate(amUse / per)), ` per ${unitLabel(cur)}`);
-      const a2 = el('p', 'detail'); a2.append(el('b', null, amUse ? money(price / amUse, cur.code, dp(price / amUse)) : '—'), ' per Asia Mile');
-      const worth = amUse * MILE_VALUE_CENTS / 100 * cur.per_usd;
-      const a3 = el('p', 'detail'); a3.append('Worth ', el('b', null, money(worth, cur.code)), ` at ${MILE_VALUE_CENTS} US cents a mile, ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back`);
+      // Per-dollar figures always show in US and Hong Kong dollars, whatever currency was paid.
+      const usdPaid = price / cur.per_usd;
+      const shows = [{ code: 'USD', per_usd: 1 }, (FX && FX.currencies.find((c) => c.code === 'HKD'))].filter(Boolean)
+        .map((c) => ({ code: c.code, paid: usdPaid * c.per_usd }));
+      const pair = (fn) => { const p = el('p', 'detail'); shows.forEach((c, i) => { if (i) p.append(' · '); fn(p, c); }); return p; };
+      const worthUsd = amUse * MILE_VALUE_CENTS / 100;
+      const a1 = pair((p, c) => p.append(el('b', null, rate(amUse / c.paid)), ` per ${c.code}`));
+      const a2 = pair((p, c) => p.append(el('b', null, amUse ? money(c.paid / amUse, c.code, dp(c.paid / amUse)) : '—'))); a2.append(' per Asia Mile');
+      const a3 = pair((p, c) => { if (c.code === 'USD') p.append('Worth '); p.append(el('b', null, money(worthUsd / usdPaid * c.paid, c.code))); });
+      a3.append(` at ${MILE_VALUE_CENTS} US cents a mile, ${(worthUsd / usdPaid * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back`);
       fAm.append(a1, a2, a3);
-      const s1 = el('p', 'detail'); s1.append(el('b', null, rate(spUse / per)), ` per ${unitLabel(cur)}`);
-      const s2 = el('p', 'detail'); s2.append(el('b', null, spUse ? money(price / spUse, cur.code, Math.min(2, dp(price / spUse))) : '—'), ' per Status Point');
+      const s1 = pair((p, c) => p.append(el('b', null, rate(spUse / c.paid)), ` per ${c.code}`));
+      const s2 = pair((p, c) => p.append(el('b', null, spUse ? money(c.paid / spUse, c.code, Math.min(2, dp(c.paid / spUse))) : '—'))); s2.append(' per Status Point');
       fSp.append(s1, s2);
     }
     box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
