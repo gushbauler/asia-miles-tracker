@@ -212,6 +212,7 @@
     sel.value = pick ? keyOf(pick) : '';
     sel.dataset.level = sel.value;
   }
+  const CX_TPE_JP = ['KIX', 'FUK', 'NRT', 'HND'];
   function drawEarn() {
     const box = $('#earn-result'); box.replaceChildren();
     const msg = (t) => { box.append(el('p', 'msg', t)); $('#e-am').placeholder = 'from table'; $('#e-sp').placeholder = 'from table'; };
@@ -225,6 +226,13 @@
     if (bad.length) return msg(`No airport found for ${bad.join(', ')}. Try the three-letter code.`);
     if (!found[0] || !found[2]) return msg('Enter both a From and a To airport.');
     const stops = found.filter(Boolean);
+    // Cathay: every flight goes through HKG, except TPE nonstops to and from KIX, FUK, NRT and HND.
+    let hkgAdded = 0;
+    if (!pt) {
+      const hkg = findAirport('HKG');
+      const ok = (a, b) => a.iata === 'HKG' || b.iata === 'HKG' || (a.iata === 'TPE' && CX_TPE_JP.includes(b.iata)) || (b.iata === 'TPE' && CX_TPE_JP.includes(a.iata));
+      for (let i = 1; i < stops.length; i++) if (hkg && !ok(stops[i - 1], stops[i])) { stops.splice(i, 0, hkg); hkgAdded++; i++; }
+    }
     const domestic = (a, b) => a.country === 'JP' && b.country === 'JP';
     // JAL: an Economy fare on a flight within Japan is counted as Economy Domestic (J, Y).
     if (jal && $('#e-fare').value.startsWith('Economy|') && stops.every((s, i) => i === 0 || domestic(stops[i - 1], s))) $('#e-fare').value = JAL_DOMESTIC_ECON;
@@ -270,6 +278,7 @@
     const price = Number($('#e-price').value);
     const cur = curInfo();
     box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
+    if (hkgAdded) box.append(el('p', 'detail', 'Cathay flights connect in Hong Kong, so HKG was added to this route (only TPE to and from KIX, FUK, NRT and HND fly nonstop).'));
     if (levels.length > 1) {
       const wrap = el('div', 'levels');
       wrap.append(el('p', 'detail', 'Price levels: tap the one matching the Status Points on your booking screen' + ($('#e-letter').value ? ` (fare letter ${$('#e-letter').value} picks it for you)` : '') + '.'));
