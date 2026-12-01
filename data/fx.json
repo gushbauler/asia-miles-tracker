@@ -1,0 +1,68 @@
+{
+ "as_of": "2026-11-30",
+ "base": "USD",
+ "source": "fawazahmed0 currency-api (daily reference rates), via the npm registry",
+ "note": "Units of each currency per 1 US dollar. Updated monthly.",
+ "currencies": [
+  {
+   "code": "USD",
+   "name": "US dollar",
+   "per_usd": 1,
+   "unit": 1
+  },
+  {
+   "code": "EUR",
+   "name": "Euro",
+   "per_usd": 0.916052,
+   "unit": 1
+  },
+  {
+   "code": "GBP",
+   "name": "British pound",
+   "per_usd": 0.764627,
+   "unit": 1
+  },
+  {
+   "code": "CAD",
+   "name": "Canadian dollar",
+   "per_usd": 1.42625,
+   "unit": 1
+  },
+  {
+   "code": "HKD",
+   "name": "Hong Kong dollar",
+   "per_usd": 7.83107,
+   "unit": 1
+  },
+  {
+   "code": "JPY",
+   "name": "Japanese yen",
+   "per_usd": 159.672,
+   "unit": 100
+  },
+  {
+   "code": "TWD",
+   "name": "New Taiwan dollar (NTD)",
+   "per_usd": 32.9523,
+   "unit": 1
+  },
+  {
+   "code": "CNY",
+   "name": "Chinese yuan (RMB)",
+   "per_usd": 6.65451,
+   "unit": 1
+  },
+  {
+   "code": "KRW",
+   "name": "South Korean won",
+   "per_usd": 1329.21,
+   "unit": 1000
+  },
+  {
+   "code": "SGD",
+   "name": "Singapore dollar",
+   "per_usd": 1.29022,
+   "unit": 1
+  }
+ ]
+}

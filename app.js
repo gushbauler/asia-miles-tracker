@@ -10,9 +10,29 @@
   const fmtDate = (s) => d3.utcFormat('%-d %b %Y')(new Date(s + 'T00:00:00Z'));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], AIRPORTS = null, AP_INDEX = new Map();
+  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], FX = null, AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
   const SP_VERIFIED = true;
+  const CUR_LABEL = { TWD: 'TWD (NTD)', CNY: 'CNY (RMB)' };
+  const curInfo = () => (FX && FX.currencies.find((c) => c.code === $('#e-cur').value)) || { code: 'USD', per_usd: 1, unit: 1 };
+  const money = (n, code, d = 0) => (code === 'USD' ? 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d }) : new Intl.NumberFormat('en', { style: 'currency', currency: code, minimumFractionDigits: d, maximumFractionDigits: d }).format(n));
+  const rate = (x) => (x >= 1 ? x.toLocaleString('en', { maximumFractionDigits: 2 }) : x.toLocaleString('en', { maximumSignificantDigits: 2 }));
+  const unitLabel = (c) => (c.unit > 1 ? money(c.unit, c.code) : c.code);
+  function fillCurrencies() {
+    if (!FX) return;
+    const sel = $('#e-cur');
+    sel.replaceChildren(...FX.currencies.map((c) => new Option(CUR_LABEL[c.code] || c.code, c.code)));
+    sel.value = 'USD'; sel.dataset.prev = 'USD';
+    const note = $('#fx-note');
+    if (note) note.textContent = `Prices in other currencies are converted with saved exchange rates against the US dollar from ${fmtDate(FX.as_of)}, updated monthly.`;
+  }
+  function onCurrency() {
+    // Keep the same ticket: convert the typed price into the newly picked currency.
+    const sel = $('#e-cur'), prev = FX.currencies.find((c) => c.code === sel.dataset.prev), next = curInfo();
+    const v = Number($('#e-price').value);
+    if (prev && v > 0) $('#e-price').value = String(Math.round(v / prev.per_usd * next.per_usd));
+    sel.dataset.prev = next.code;
+  }
   const usd = (n, d = 0) => 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
   const state = { airline: 'Cathay', snap: null, band: null, lastAward: null };
 
@@ -172,6 +192,7 @@
     const amIn = $('#e-am').value, spIn = $('#e-sp').value;
     const amUse = amIn !== '' ? Number(amIn) : am, spUse = spIn !== '' ? Number(spIn) : sp;
     const price = Number($('#e-price').value);
+    const cur = curInfo(), per = price / cur.unit;
     box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
     const figs = el('div', 'figs');
     const fig = (cls, value, label) => {
@@ -183,13 +204,14 @@
     const fSp = fig('sp', spUse, 'Status Points');
     box.append(figs);
     if (price > 0) {
-      const a1 = el('p', 'detail'); a1.append(el('b', null, (amUse / price).toLocaleString('en', { maximumFractionDigits: 2 })), ' per US dollar');
-      const a2 = el('p', 'detail'); a2.append(el('b', null, amUse ? usd(price / amUse, 3) : '—'), ' per Asia Mile');
-      const worth = amUse * MILE_VALUE_CENTS / 100;
-      const a3 = el('p', 'detail'); a3.append('Worth ', el('b', null, usd(worth)), ` at ${MILE_VALUE_CENTS}¢, ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back`);
+      const dp = (x) => (x >= 100 ? 0 : x >= 1 ? 2 : 3);
+      const a1 = el('p', 'detail'); a1.append(el('b', null, rate(amUse / per)), ` per ${unitLabel(cur)}`);
+      const a2 = el('p', 'detail'); a2.append(el('b', null, amUse ? money(price / amUse, cur.code, dp(price / amUse)) : '—'), ' per Asia Mile');
+      const worth = amUse * MILE_VALUE_CENTS / 100 * cur.per_usd;
+      const a3 = el('p', 'detail'); a3.append('Worth ', el('b', null, money(worth, cur.code)), ` at ${MILE_VALUE_CENTS} US cents a mile, ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back`);
       fAm.append(a1, a2, a3);
-      const s1 = el('p', 'detail'); s1.append(el('b', null, (spUse / price).toLocaleString('en', { maximumFractionDigits: 3 })), ' per US dollar');
-      const s2 = el('p', 'detail'); s2.append(el('b', null, spUse ? usd(price / spUse, 2) : '—'), ' per Status Point');
+      const s1 = el('p', 'detail'); s1.append(el('b', null, rate(spUse / per)), ` per ${unitLabel(cur)}`);
+      const s2 = el('p', 'detail'); s2.append(el('b', null, spUse ? money(price / spUse, cur.code, Math.min(2, dp(price / spUse))) : '—'), ' per Status Point');
       fSp.append(s1, s2);
     }
     box.append(el('p', 'detail', `${cabin} ${fare}: ${legs.join(', ')}` + (trip > 1 ? ', each way.' : '.') +
@@ -338,6 +360,7 @@
     }
     for (const e of document.querySelectorAll('#earn-form input, #earn-form select')) { e.addEventListener('input', drawEarn); e.addEventListener('change', drawEarn); }
     $('#e-airline').addEventListener('change', () => { fillFares(); drawEarn(); });
+    $('#e-cur').addEventListener('change', () => { if (FX) onCurrency(); drawEarn(); });
     for (const e of document.querySelectorAll('#value-form input')) { e.addEventListener('input', drawValue); e.addEventListener('change', drawValue); }
     for (const f of document.querySelectorAll('#earn-form, #value-form')) f.addEventListener('submit', (ev) => ev.preventDefault());
     $('#calc-form').addEventListener('submit', (ev) => ev.preventDefault());
@@ -377,6 +400,8 @@
       $('#lede').textContent = 'The price data failed to load. Refresh the page to try again.';
       return;
     }
+    try { FX = await fetch('data/fx.json').then((r) => { if (!r.ok) throw new Error('fx'); return r.json(); }); } catch (e) { FX = null; }
+    fillCurrencies();
     drawLede(); drawSnapSelect(); drawTable(); drawBandSelect(); drawHistory(); drawLog(); fillFares(); drawCalc(); drawEarn(); drawValue(); wire();
     try {
       AIRPORTS = await fetch('data/airports.json').then((r) => r.json());
