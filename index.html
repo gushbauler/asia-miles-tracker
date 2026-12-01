@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201l">
+<link rel="stylesheet" href="style.css?v=20261201m">
 </head>
 <body>
 <main class="wrap">
@@ -29,13 +29,25 @@
   <div class="panel" id="cash" role="tabpanel" aria-labelledby="tab-cash">
     <section id="earn" class="sec">
       <h2>Cash fare earnings</h2>
-      <p class="sub">Asia Miles and Status Points a paid Cathay Pacific, JAL or British Airways ticket earns, and what each costs you, in the currency you paid.</p>
+      <p class="sub">Asia Miles and Status Points a paid Cathay Pacific or oneworld partner ticket earns, and what each costs you, in the currency you paid.</p>
       <form id="earn-form" class="calc-form" autocomplete="off">
         <label>Flights on
           <select id="e-airline">
             <option value="Cathay">CX - Cathay Pacific</option>
-            <option value="JAL">JL - Japan Airlines (incl. NU - Japan Transocean Air)</option>
+            <option value="AA">AA - American Airlines</option>
+            <option value="AS">AS - Alaska Group (incl. HA - Hawaiian Airlines)</option>
+            <option value="AT">AT - Royal Air Maroc</option>
+            <option value="AY">AY - Finnair</option>
             <option value="BA">BA - British Airways</option>
+            <option value="FJ">FJ - Fiji Airways</option>
+            <option value="IB">IB - Iberia (incl. I2 - Iberia Express)</option>
+            <option value="JAL">JL - Japan Airlines (incl. NU - Japan Transocean Air)</option>
+            <option value="MH">MH - Malaysia Airlines</option>
+            <option value="QF">QF - Qantas</option>
+            <option value="QR">QR - Qatar Airways</option>
+            <option value="RJ">RJ - Royal Jordanian</option>
+            <option value="UL">UL - SriLankan Airlines</option>
+            <option value="WY">WY - Oman Air</option>
           </select>
         </label>
         <label>From
@@ -74,6 +86,7 @@
           </div>
         </details>
       </form>
+      <p class="note" id="e-aa-note" hidden>On American, Business on a flight within the US (including Hawaii) earns 150% Asia Miles instead of 125%. The calculator picks the right rate for each flight; Status Points are the same either way.</p>
       <p class="note" id="e-jal-note" hidden>On JAL, an Economy flight within Japan is counted as Economy Domestic (J, Y). The calculator picks that class for you on any domestic flight.</p>
       <div class="ticket" id="earn-result" aria-live="polite"></div>
     </section>
@@ -211,12 +224,12 @@
     <p>Award prices come from Cathay's announcements as reported by The MileLion, Mainly Miles and Suitesmile, and from Cathay's own partner award notice. The date of the chart before May 2026 is approximate (April 2025), and only the prices that changed in May 2026 were reported, so the others are assumed unchanged.</p>
     <p>Distances are straight great-circle miles between airports, from the OurAirports list of airports with scheduled flights (December 2026). A trip with a stopover adds up each flight's distance, which is how Asia Miles has priced connections in the past; Cathay doesn't publish this rule with its award chart. Cathay's own distances can differ by a few miles. City codes that cover several airports, such as NYC or SEL, are measured from the city's main airport (JFK, ICN), which can be a few miles off for flights to its other airports.</p>
     <p>Earnings on paid tickets come from Cathay's table for flights departing from 20 August 2025, using the same great-circle distances. Each flight earns separately, so a stopover adds up both flights.</p>
-    <p>Asia Miles on JAL flights are a percentage of the distance flown, from Cathay's Japan Airlines partner page. Cathay doesn't publish a Status Points table for JAL, so those figures were read off Cathay's own miles and points calculator in December 2026 by checking JAL routes of different lengths, and you verified them. Japan Transocean Air (NU), a JAL Group airline, earns on the same table. The step between 3,639 and 3,746 miles is shown at 3,700; no JAL route falls in that gap. British Airways figures (Asia Miles and Status Points) were read off the same calculator in December 2026 using Heathrow routes, with the same distance bands; BA's own routes put that step between 3,666 and 3,746 miles. Mile values use your benchmark of 1.2 US cents per Asia Mile.</p>
+    <p>Asia Miles on JAL flights are a percentage of the distance flown, from Cathay's Japan Airlines partner page. Cathay doesn't publish a Status Points table for JAL, so those figures were read off Cathay's own miles and points calculator in December 2026 by checking JAL routes of different lengths, and you verified them. Japan Transocean Air (NU), a JAL Group airline, earns on the same table. The step between 3,639 and 3,746 miles is shown at 3,700; no JAL route falls in that gap. British Airways figures (Asia Miles and Status Points) were read off the same calculator in December 2026 using Heathrow routes, with the same distance bands; BA's own routes put that step between 3,666 and 3,746 miles. The other oneworld partners (American, Alaska Group incl. Hawaiian, Royal Air Maroc, Finnair, Fiji, Iberia incl. Iberia Express, Malaysia, Qantas, Qatar, Royal Jordanian, SriLankan, Oman Air) take Asia Miles percentages from Cathay's partner page for each airline and Status Points from Cathay's calculator, checked route by route in December 2026 and verified by you. On Qantas, classes B, H, K, L, M, V earn 50% in Cathay's calculator although the Qantas partner page says 25%; the calculator figure is used. Honolulu–Boston measures 5,087 miles here against 5,075 in Cathay's calculator, so Asia Miles on that route may be about 0.2% high. Mile values use your benchmark of 1.2 US cents per Asia Mile.</p>
     <p id="fx-note">Prices in other currencies are converted with saved exchange rates against the US dollar, updated monthly.</p>
     <p>This is a personal tracker and is not affiliated with Cathay Pacific.</p>
   </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="app.js?v=20261201l"></script>
+<script src="app.js?v=20261201m"></script>
 </body>
 </html>

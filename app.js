@@ -10,7 +10,7 @@
   const fmtDate = (s) => d3.utcFormat('%-d %b %Y')(new Date(s + 'T00:00:00Z'));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], EARN_BA = [], FX = null, AIRPORTS = null, AP_INDEX = new Map();
+  let RATES = [], CHANGES = [], EARN = [], EARN_JAL = [], EARN_BA = [], EARN_PT = [], FX = null, AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
   const SP_VERIFIED = true;
   const CUR_LABEL = { TWD: 'NTD', CNY: 'RMB' };
@@ -151,6 +151,18 @@
     JAL: { name: 'JAL', rows: () => EARN_JAL, start: 'Business|Full|J, C, D, I', source: "JAL Asia Miles from Cathay's JAL partner page; Status Points from Cathay's calculator." },
     BA: { name: 'BA', rows: () => EARN_BA, start: 'Business||J, C, D, I, R', source: "BA Asia Miles and Status Points read from Cathay's calculator." },
   };
+  // The other oneworld partners share one verified table (data/earning-partners.json), keyed by IATA code.
+  const PT_NAMES = { AA: 'American Airlines', AS: 'Alaska Group', AT: 'Royal Air Maroc', AY: 'Finnair', FJ: 'Fiji Airways', IB: 'Iberia', MH: 'Malaysia Airlines', QF: 'Qantas', QR: 'Qatar Airways', RJ: 'Royal Jordanian', UL: 'SriLankan Airlines', WY: 'Oman Air' };
+  for (const [code, name] of Object.entries(PT_NAMES)) {
+    const rows = () => EARN_PT.filter((r) => r.airline === code);
+    PARTNERS[code] = {
+      name, code, rows,
+      get start() { const r = rows().find((x) => x.cabin === 'Business' && x.classes.startsWith('J')) || rows()[0]; return r ? `${r.cabin}|${r.fare}|${r.classes}` : ''; },
+      source: `${name} Asia Miles from Cathay's ${name} partner page; Status Points from Cathay's calculator.`,
+    };
+  }
+  const AA_BIZ = (dom) => `Business|${dom ? 'Domestic' : 'International'}|J, C, D, R, I`;
+  const usDomestic = (a, b) => a.country === 'US' && b.country === 'US';
   const partner = () => PARTNERS[$('#e-airline').value] || null;
   const earnTable = () => (partner() ? partner().rows() : EARN);
   const fareName = (r) => `${r.cabin}${r.fare ? ' ' + r.fare : ''} (${r.classes})`;
@@ -164,6 +176,7 @@
     const want = pt ? pt.start : 'Business|Flex|J, C';
     sel.value = keys.some((r) => `${r.cabin}|${r.fare}|${r.classes}` === prev) ? prev : want;
     $('#e-jal-note').hidden = !jal;
+    $('#e-aa-note').hidden = $('#e-airline').value !== 'AA';
   }
   function drawEarn() {
     const box = $('#earn-result'); box.replaceChildren();
@@ -181,6 +194,9 @@
     const domestic = (a, b) => a.country === 'JP' && b.country === 'JP';
     // JAL: an Economy fare on a flight within Japan is counted as Economy Domestic (J, Y).
     if (jal && $('#e-fare').value.startsWith('Economy|') && stops.every((s, i) => i === 0 || domestic(stops[i - 1], s))) $('#e-fare').value = JAL_DOMESTIC_ECON;
+    // AA: Business within the US (incl. Hawaii) earns 150% instead of 125%; the row is picked per flight.
+    const aa = $('#e-airline').value === 'AA';
+    if (aa && $('#e-fare').value.startsWith('Business|')) $('#e-fare').value = AA_BIZ(stops.every((s, i) => i === 0 || usDomestic(stops[i - 1], s)));
     const [cabin, fare, classes] = $('#e-fare').value.split('|');
     const trip = Number($('#e-trip').value);
     let am = 0, sp = 0; const legs = [];
@@ -191,11 +207,11 @@
       if (pt) {
         if (jal && fare === 'Domestic' && !domestic(a, b)) return msg(`${a.iata}–${b.iata} isn't a flight within Japan, so the ${cabin} Domestic class doesn't apply. Pick another ${cabin} fare.`);
         const dom = jal && cabin === 'Economy' && domestic(a, b);
-        const key = dom ? JAL_DOMESTIC_ECON.split('|') : [cabin, fare, classes];
+        const key = dom ? JAL_DOMESTIC_ECON.split('|') : aa && cabin === 'Business' ? AA_BIZ(usDomestic(a, b)).split('|') : [cabin, fare, classes];
         row = pt.rows().find((r) => r.cabin === key[0] && r.fare === key[1] && r.classes === key[2] && r.order === bandIndexPartner(dist) + 1);
         if (!row) return msg('No earning rate recorded for this fare.');
         am += Math.round(dist * row.asia_miles_pct / 100); sp += row.status_points;
-        legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band}${dom && fare !== 'Domestic' ? ', domestic J, Y' : ''}, ${row.asia_miles_pct}% miles)`);
+        legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band}${dom && fare !== 'Domestic' ? ', domestic J, Y' : ''}${aa && cabin === 'Business' ? (row.fare === 'Domestic' ? ', US domestic' : ', international') : ''}, ${row.asia_miles_pct}% miles)`);
       } else {
         const idx = bandIndex(dist, TYPE2.includes(a.country) || TYPE2.includes(b.country));
         row = EARN.find((r) => r.cabin === cabin && r.fare === fare && r.classes === classes && r.order === idx + 1);
@@ -241,6 +257,7 @@
       (amIn !== '' || spIn !== '' ? ' Using your own figures where entered.' : pt ? ' ' + pt.source : ' From Cathay\'s earning table.')));
     if (!(price > 0)) box.append(el('p', 'detail', 'Enter the price you paid to see earnings per dollar.'));
     if (!SP_VERIFIED) box.append(el('p', 'warn', 'Status Points figures are not yet verified.'));
+    if ($('#e-airline').value === 'QF' && classes === 'B, H, K, L, M, V') box.append(el('p', 'detail', "Cathay's Qantas page lists 25% for these classes; Cathay's calculator gives 50%, which is used here."));
     if (pt && pt.rows().some((r) => !r.verified)) box.append(el('p', 'warn', `${pt.name} Status Points are not yet verified.`));
   }
 
@@ -427,7 +444,7 @@
 
   async function load() {
     try {
-      [RATES, CHANGES, EARN, EARN_JAL, EARN_BA] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json', 'data/earning-jal.json', 'data/earning-ba.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+      [RATES, CHANGES, EARN, EARN_JAL, EARN_BA, EARN_PT] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json', 'data/earning-jal.json', 'data/earning-ba.json', 'data/earning-partners.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
     } catch (e) {
       $('#lede').textContent = 'The price data failed to load. Refresh the page to try again.';
       return;
