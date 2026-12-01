@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=20261201m">
+<link rel="stylesheet" href="style.css?v=20261201n">
 </head>
 <body>
 <main class="wrap">
@@ -56,9 +56,16 @@
         <label>To
           <input id="e-to" type="text" list="airports" value="LHR" placeholder="e.g. LHR">
         </label>
-        <label>Cabin and fare
-          <select id="e-fare"></select>
+        <label>Cabin
+          <select id="e-cabin"></select>
         </label>
+        <label id="e-brand-wrap">Fare
+          <select id="e-brand"></select>
+        </label>
+        <label>Fare letter (optional)
+          <select id="e-letter"></select>
+        </label>
+        <select id="e-fare" hidden aria-hidden="true" tabindex="-1"></select>
         <label>Trip
           <select id="e-trip">
             <option value="1">One-way</option>
@@ -230,6 +237,6 @@
   </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="app.js?v=20261201m"></script>
+<script src="app.js?v=20261201n"></script>
 </body>
 </html>

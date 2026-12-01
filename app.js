@@ -166,17 +166,51 @@
   const partner = () => PARTNERS[$('#e-airline').value] || null;
   const earnTable = () => (partner() ? partner().rows() : EARN);
   const fareName = (r) => `${r.cabin}${r.fare ? ' ' + r.fare : ''} (${r.classes})`;
+  // Cabin, then fare (Cathay brand only), then an optional fare letter. The exact row lives in the hidden #e-fare.
+  const keyOf = (r) => `${r.cabin}|${r.fare}|${r.classes}`;
+  const fareKeys = () => [...new Map(earnTable().map((r) => [keyOf(r), r])).values()];
+  const lettersOf = (r) => r.classes.split(',').map((x) => x.trim());
   function fillFares() {
-    const sel = $('#e-fare');
     const jal = $('#e-airline').value === 'JAL';
     const pt = partner();
-    const prev = sel.value;
-    const keys = [...new Map(earnTable().map((r) => [`${r.cabin}|${r.fare}|${r.classes}`, r])).values()];
-    sel.replaceChildren(...keys.map((r) => new Option(fareName(r), `${r.cabin}|${r.fare}|${r.classes}`)));
-    const want = pt ? pt.start : 'Business|Flex|J, C';
-    sel.value = keys.some((r) => `${r.cabin}|${r.fare}|${r.classes}` === prev) ? prev : want;
+    const keys = fareKeys();
+    const cabSel = $('#e-cabin'), brSel = $('#e-brand');
+    const prevCab = cabSel.value || (pt ? (pt.start || '').split('|')[0] : 'Business');
+    const cabins = [...new Set(keys.map((r) => r.cabin))];
+    cabSel.replaceChildren(...cabins.map((c) => new Option(c, c)));
+    cabSel.value = cabins.includes(prevCab) ? prevCab : (cabins.includes('Business') ? 'Business' : cabins[0]);
+    // Cathay sells Light / Essential / Flex; partners have no brand, so their levels list every fare in the cabin.
+    const brands = pt ? [] : [...new Set(keys.filter((r) => r.cabin === cabSel.value).map((r) => r.fare))];
+    const prevBr = brSel.value;
+    brSel.replaceChildren(...brands.map((b) => new Option(b, b)));
+    if (brands.length) brSel.value = brands.includes(prevBr) ? prevBr : brands.includes('Flex') ? 'Flex' : brands[0];
+    $('#e-brand-wrap').hidden = !brands.length;
+    fillLetters();
     $('#e-jal-note').hidden = !jal;
     $('#e-aa-note').hidden = $('#e-airline').value !== 'AA';
+  }
+  // Fare rows a ticket in the chosen cabin (and brand) could be, best-earning first.
+  function fareLevels() {
+    const pt = partner(), cab = $('#e-cabin').value, br = $('#e-brand').value;
+    return fareKeys().filter((r) => r.cabin === cab && (pt || r.fare === br));
+  }
+  function fillLetters() {
+    const sel = $('#e-letter'), prev = sel.value;
+    const letters = [...new Set(fareLevels().flatMap(lettersOf))].sort();
+    sel.replaceChildren(new Option('Not sure', ''), ...letters.map((l) => new Option(l, l)));
+    sel.value = letters.includes(prev) ? prev : '';
+    pickLevel();
+  }
+  // Put the chosen level into #e-fare: the fare letter wins; otherwise keep the current level if it still fits.
+  function pickLevel(key) {
+    const levels = fareLevels(), sel = $('#e-fare'), letter = $('#e-letter').value;
+    sel.replaceChildren(...fareKeys().map((r) => new Option(keyOf(r), keyOf(r))));
+    let pick = key && levels.find((r) => keyOf(r) === key);
+    if (!pick && letter) pick = levels.find((r) => lettersOf(r).includes(letter) && r.fare !== 'Domestic') || levels.find((r) => lettersOf(r).includes(letter));
+    if (!pick) pick = levels.find((r) => keyOf(r) === sel.dataset.level);
+    if (!pick) pick = levels[0];
+    sel.value = pick ? keyOf(pick) : '';
+    sel.dataset.level = sel.value;
   }
   function drawEarn() {
     const box = $('#earn-result'); box.replaceChildren();
@@ -197,36 +231,60 @@
     // AA: Business within the US (incl. Hawaii) earns 150% instead of 125%; the row is picked per flight.
     const aa = $('#e-airline').value === 'AA';
     if (aa && $('#e-fare').value.startsWith('Business|')) $('#e-fare').value = AA_BIZ(stops.every((s, i) => i === 0 || usDomestic(stops[i - 1], s)));
-    const [cabin, fare, classes] = $('#e-fare').value.split('|');
     const trip = Number($('#e-trip').value);
+    const calc = (fareVal) => {
+    const [cabin, fare, classes] = fareVal.split('|');
     let am = 0, sp = 0; const legs = [];
     for (let i = 1; i < stops.length; i++) {
       const a = stops[i - 1], b = stops[i];
       const dist = Math.round(gcMiles(a, b));
       let row;
       if (pt) {
-        if (jal && fare === 'Domestic' && !domestic(a, b)) return msg(`${a.iata}–${b.iata} isn't a flight within Japan, so the ${cabin} Domestic class doesn't apply. Pick another ${cabin} fare.`);
+        if (jal && fare === 'Domestic' && !domestic(a, b)) return { err: `${a.iata}–${b.iata} isn't a flight within Japan, so the ${cabin} Domestic class doesn't apply. Pick another ${cabin} fare.` };
         const dom = jal && cabin === 'Economy' && domestic(a, b);
         const key = dom ? JAL_DOMESTIC_ECON.split('|') : aa && cabin === 'Business' ? AA_BIZ(usDomestic(a, b)).split('|') : [cabin, fare, classes];
         row = pt.rows().find((r) => r.cabin === key[0] && r.fare === key[1] && r.classes === key[2] && r.order === bandIndexPartner(dist) + 1);
-        if (!row) return msg('No earning rate recorded for this fare.');
+        if (!row) return { err: 'No earning rate recorded for this fare.' };
         am += Math.round(dist * row.asia_miles_pct / 100); sp += row.status_points;
         legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band}${dom && fare !== 'Domestic' ? ', domestic J, Y' : ''}${aa && cabin === 'Business' ? (row.fare === 'Domestic' ? ', US domestic' : ', international') : ''}, ${row.asia_miles_pct}% miles)`);
       } else {
         const idx = bandIndex(dist, TYPE2.includes(a.country) || TYPE2.includes(b.country));
         row = EARN.find((r) => r.cabin === cabin && r.fare === fare && r.classes === classes && r.order === idx + 1);
-        if (!row) return msg('No earning rate recorded for this fare.');
+        if (!row) return { err: 'No earning rate recorded for this fare.' };
         am += row.asia_miles; sp += row.status_points;
         legs.push(`${a.iata}–${b.iata} ${fmtN(dist)} mi (${row.band})`);
       }
     }
-    am *= trip; sp *= trip;
+    return { am: am * trip, sp: sp * trip, legs, cabin, fare, classes };
+    };
+    // Every level this ticket could be, so you can match the Status Points your booking screen shows.
+    const seen = new Set();
+    // Rows that earn the same on this route (e.g. JAL domestic, AA Business) collapse into one level.
+    const levels = fareLevels().map((r) => ({ r, res: calc(keyOf(r)) })).filter((l) => !l.res.err && !seen.has(l.res.am + '/' + l.res.sp) && seen.add(l.res.am + '/' + l.res.sp));
+    const main = calc($('#e-fare').value);
+    if (main.err) return msg(main.err);
+    const { am, sp, legs, cabin, fare, classes } = main;
     $('#e-am').placeholder = fmtN(am) + ' from table'; $('#e-sp').placeholder = fmtN(sp) + ' from table';
     const amIn = $('#e-am').value, spIn = $('#e-sp').value;
     const amUse = amIn !== '' ? Number(amIn) : am, spUse = spIn !== '' ? Number(spIn) : sp;
     const price = Number($('#e-price').value);
     const cur = curInfo();
     box.append(el('div', 'route', stops.map((a) => a.iata).join(' → ') + (trip > 1 ? '  ·  return' : '  ·  one-way')));
+    if (levels.length > 1) {
+      const wrap = el('div', 'levels');
+      wrap.append(el('p', 'detail', 'Price levels: tap the one matching the Status Points on your booking screen' + ($('#e-letter').value ? ` (fare letter ${$('#e-letter').value} picks it for you)` : '') + '.'));
+      const names = levels.length === 3 ? ['Higher', 'Middle', 'Lowest'] : levels.length === 2 ? ['Higher', 'Lower'] : null;
+      levels.forEach((l, i) => {
+        const k = keyOf(l.r), on = k === $('#e-fare').value || (l.r.cabin === cabin && l.r.fare === fare && l.r.classes === classes);
+        const b = el('button', 'level' + (on ? ' on' : ''));
+        b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+        const name = pt ? `${l.r.fare ? l.r.fare + ' · ' : ''}${l.r.asia_miles_pct}% miles` : (names ? names[i] : `Level ${i + 1}`);
+        b.append(el('span', 'lv-name', name), el('span', 'lv-cls', l.r.classes), el('span', 'lv-pts', `${fmtN(l.res.sp)} SP · ${fmtN(l.res.am)} mi`));
+        b.dataset.key = k;
+        wrap.append(b);
+      });
+      box.append(wrap);
+    }
     const figs = el('div', 'figs');
     const fig = (cls, value, label) => {
       const f = el('div', 'fig ' + cls);
@@ -406,7 +464,14 @@
       e.addEventListener('input', () => { drawCalc(); drawValue(); }); e.addEventListener('change', () => { drawCalc(); drawValue(); });
     }
     for (const e of document.querySelectorAll('#earn-form input, #earn-form select')) { e.addEventListener('input', drawEarn); e.addEventListener('change', drawEarn); }
-    $('#e-airline').addEventListener('change', () => { fillFares(); drawEarn(); });
+    $('#e-airline').addEventListener('change', () => { $('#e-letter').value = ''; fillFares(); drawEarn(); });
+    $('#e-cabin').addEventListener('change', () => { fillFares(); drawEarn(); });
+    $('#e-brand').addEventListener('change', () => { fillLetters(); drawEarn(); });
+    $('#e-letter').addEventListener('change', () => { pickLevel(); drawEarn(); });
+    // Level buttons: handled on the result box, on mousedown too, because leaving an airport field redraws the box before a click lands.
+    const onLevel = (ev) => { const b = ev.target.closest && ev.target.closest('.level'); if (!b || !b.dataset.key) return; ev.preventDefault(); $('#e-letter').value = ''; pickLevel(b.dataset.key); drawEarn(); };
+    $('#earn-result').addEventListener('mousedown', onLevel);
+    $('#earn-result').addEventListener('click', onLevel);
     $('#e-cur').addEventListener('change', () => { if (FX) onCurrency(); drawEarn(); });
     $('#v-cur').addEventListener('change', () => { if (FX) onCurrency('#v-cur', ['#v-cash', '#v-tax']); drawValue(); });
     for (const e of document.querySelectorAll('#value-form input')) { e.addEventListener('input', drawValue); e.addEventListener('change', drawValue); }

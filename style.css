@@ -134,3 +134,11 @@ table.rates { border-collapse: collapse; width: 100%; min-width: 540px; font-var
 .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
 .more-grid .check { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
 [hidden] { display: none !important; }
+
+.ticket .levels { grid-column: 1 / -1; display: grid; gap: 6px; }
+.ticket .level { display: grid; grid-template-columns: minmax(7em, auto) 1fr auto; gap: 10px; align-items: baseline; text-align: left; padding: 8px 12px; border: 1px solid var(--rule, #ccc); border-radius: 8px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.ticket .level.on { border-color: var(--accent); background: var(--accent-soft); }
+.ticket .level .lv-name { font-weight: 600; }
+.ticket .level .lv-cls { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.ticket .level .lv-pts { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 520px) { .ticket .level { grid-template-columns: 1fr auto; } .ticket .level .lv-cls { grid-column: 1 / -1; grid-row: 2; } }
