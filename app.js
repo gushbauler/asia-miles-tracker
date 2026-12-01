@@ -12,7 +12,7 @@
 
   let RATES = [], CHANGES = [], EARN = [], AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
-  const SP_VERIFIED = false;
+  const SP_VERIFIED = true;
   const usd = (n, d = 0) => 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
   const state = { airline: 'Cathay', snap: null, band: null, lastAward: null };
 
