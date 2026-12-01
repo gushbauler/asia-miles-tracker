@@ -325,6 +325,27 @@
     new ResizeObserver(() => { const nw = $('#h-chart').clientWidth; if (nw !== w) { w = nw; drawHistory(); } }).observe($('#h-chart'));
   }
 
+  // ---------- tabs ----------
+  const TABS = ['cash', 'redemption', 'award-chart'];
+  function showTab() {
+    const want = location.hash.replace('#', '');
+    const name = TABS.includes(want) ? want : 'cash';
+    for (const t of TABS) {
+      const panel = document.getElementById(t), tab = document.getElementById('tab-' + t);
+      if (panel) panel.hidden = t !== name;
+      if (tab) { tab.setAttribute('aria-selected', String(t === name)); tab.tabIndex = t === name ? 0 : -1; }
+    }
+    if (name === 'award-chart' && RATES.length) drawHistory();
+  }
+  window.addEventListener('hashchange', showTab);
+  document.querySelector('.tabs')?.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+    const cur = TABS.indexOf((location.hash || '#cash').slice(1));
+    const next = TABS[(Math.max(0, cur) + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    location.hash = next; document.getElementById('tab-' + next)?.focus();
+  });
+  showTab();
+
   async function load() {
     try {
       [RATES, CHANGES, EARN] = await Promise.all(['data/rates.json', 'data/changes.json', 'data/earning.json'].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));

@@ -119,3 +119,18 @@ table.rates { border-collapse: collapse; width: 100%; min-width: 540px; font-var
   .log li { grid-template-columns: 1fr; gap: 2px; }
   .ticket { grid-template-columns: 1fr; }
 }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: -24px; overflow-x: auto; scrollbar-width: none; }
+.tabs a { padding: 10px 14px; font: 500 0.95rem var(--font-display); color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+.panel { display: flex; flex-direction: column; gap: 44px; margin-top: -16px; }
+
+/* more options */
+.calc-form .more { grid-column: 1 / -1; }
+.more summary { cursor: pointer; font-size: 0.85rem; color: var(--accent); width: max-content; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+.more-grid .check { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+[hidden] { display: none !important; }
