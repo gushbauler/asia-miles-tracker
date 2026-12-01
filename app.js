@@ -12,6 +12,7 @@
 
   let RATES = [], CHANGES = [], EARN = [], AIRPORTS = null, AP_INDEX = new Map();
   const MILE_VALUE_CENTS = 1.2;
+  const SP_VERIFIED = false;
   const usd = (n, d = 0) => 'US$' + Number(n).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
   const state = { airline: 'Cathay', snap: null, band: null, lastAward: null };
 
@@ -165,6 +166,7 @@
     p3.append(`At your ${MILE_VALUE_CENTS} cents a mile, the miles earned are worth `, el('b', null, usd(worth)),
       `, about ${(worth / price * 100).toLocaleString('en', { maximumFractionDigits: 1 })}% back on the fare.`);
     box.append(p1, p2, p3);
+    if (!SP_VERIFIED) box.append(el('p', 'warn', 'Status Points figures are not yet verified.'));
   }
 
   // ---------- value of miles ----------
